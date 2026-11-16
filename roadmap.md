@@ -99,5 +99,6 @@
 - [x] Tabs reduced to Rooms, Repairs, Supply, Team feed, Staff (logins); username + PIN login kept.
 - [x] Room checklist (door frame, silicone, hairdryer, radiator + size, ceiling fan + note, floor, custom defects) with automatic name/time and history; offline ticks queued and synced.
 - [x] Team group feed with automatic author/time.
-- [ ] Room inventory: database is empty; needs the real room numbers from the user.
+- [x] "Add room" button (admins; ranges like 101-157). Original app room list is not stored in code — user enters numbers.
+- [x] Login: existing account granted manager rights (first-admin rule had not run).
 - [ ] Signed-in check of ticks, feed and offline sync: remix has no user accounts yet.

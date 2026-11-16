@@ -12,3 +12,9 @@ describe('room checks', () => {
   it('rooms without entries are unchecked', () => { expect(roomState('r2', latestByItem([]))).toBe('unchecked'); });
   it('needs replacement is open, replaced is not', () => { expect(isOpen('Needs replacement')).toBe(true); expect(isOpen('Replaced')).toBe(false); });
 });
+import { parseRoomList } from './room-checks';
+describe('parseRoomList', () => {
+  it('expands ranges and single numbers', () => { expect(parseRoomList('101-103, 236 HSE01').map(r => r.number)).toEqual(['101','102','103','236','HSE01']); });
+  it('sets floor and wing', () => { expect(parseRoomList('236')[0]).toEqual({ number: '236', floor: 2, wing: 'east' }); });
+  it('ignores invalid numbers', () => { expect(parseRoomList('999 abc 45')).toEqual([]); });
+});

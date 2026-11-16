@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
-import { CHECK_ITEMS, isOpen, latestByItem, roomState, type Check } from '@/lib/room-checks';
+import { CHECK_ITEMS, parseRoomList, isOpen, latestByItem, roomState, type Check } from '@/lib/room-checks';
 import { cacheGet, cacheSet, enqueue, flushQueue, readQueue } from '@/lib/offline-store';
 import { pill, useDeptTone } from '@/lib/dept-tone';
 
@@ -21,6 +21,17 @@ export function RoomChecks() {
   const [floor, setFloor] = useState<number | 'all'>('all'), [search, setSearch] = useState(''), [openOnly, setOpenOnly] = useState(false);
   const [sel, setSel] = useState<Room | null>(null), [size, setSize] = useState<Record<string, string>>({}), [note, setNote] = useState<Record<string, string>>({});
   const [customItem, setCustomItem] = useState('');
+  const [adding, setAdding] = useState(false), [newRooms, setNewRooms] = useState(''), [admin, setAdmin] = useState(false);
+  useEffect(() => { void supabase.auth.getUser().then(async ({ data }) => { if (!data.user) return; const { data: a } = await supabase.rpc('has_role', { _user_id: data.user.id, _role: 'admin' }); setAdmin(!!a); }); }, []);
+  async function addRooms() {
+    const existing = new Set((rooms.data ?? []).map(r => r.number));
+    const rows = parseRoomList(newRooms).filter(r => !existing.has(r.number));
+    if (!rows.length) { toast.error('No new valid room numbers (e.g. 101-157, 201, HSE01)'); return; }
+    const { error } = await supabase.from('hotel_rooms').insert(rows);
+    if (error) { toast.error(error.message); return; }
+    toast.success(`${rows.length} rooms added`); setNewRooms(''); setAdding(false);
+    void qc.invalidateQueries({ queryKey: ['mt_rooms'] });
+  }
   useEffect(() => {
     const sync = async () => { setOnline(navigator.onLine); const left = await flushQueue(); setQueue(left); if (navigator.onLine) void qc.invalidateQueries({ queryKey: ['room_checks'] }); };
     const q = () => setQueue(readQueue().length);
@@ -50,7 +61,7 @@ export function RoomChecks() {
   return <section className="space-y-4 py-4">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div><h1 className="font-display text-2xl font-bold">Room maintenance</h1><p className="text-sm text-muted-foreground">{(rooms.data ?? []).length} rooms · tap a room to tick items</p></div>
-      <div className="flex items-center gap-2 text-sm">{!online ? <span className="flex items-center gap-1 font-semibold"><CloudOff className="size-4" />Offline</span> : null}{queue > 0 && <span className="flex items-center gap-1"><RefreshCw className="size-4 animate-spin" />{queue} to sync</span>}</div>
+      <div className="flex items-center gap-2 text-sm">{admin && <Button size="sm" className="tone-pill" style={pill(tone, true)} onClick={() => setAdding(true)}><Plus />Add room</Button>}{!online ? <span className="flex items-center gap-1 font-semibold"><CloudOff className="size-4" />Offline</span> : null}{queue > 0 && <span className="flex items-center gap-1"><RefreshCw className="size-4 animate-spin" />{queue} to sync</span>}</div>
     </div>
     <div className="flex flex-wrap gap-2">
       <Button size="sm" className="tone-pill" style={pill(tone, floor === 'all')} onClick={() => setFloor('all')}>All floors</Button>
@@ -61,6 +72,15 @@ export function RoomChecks() {
     {!rooms.data ? <p className="py-10 text-muted-foreground">{rooms.isError ? 'Rooms could not be loaded. Connect once to download them.' : 'Loading rooms…'}</p> :
       <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-10">{list.map(r => { const s = roomState(r.id, latest); const n = [...latest.values()].filter(c => c.room_id === r.id && isOpen(c.status)).length;
         return <button key={r.id} onClick={() => setSel(r)} aria-label={`Room ${r.number}`} className={`flex h-16 flex-col items-center justify-center rounded-lg border-2 font-mono text-lg font-semibold ${s === 'open' ? 'border-destructive bg-destructive/10 text-destructive' : s === 'ok' ? 'border-hours-ok-foreground bg-hours-ok text-hours-ok-foreground' : 'border-border'}`}>{r.number}{s === 'open' && <span className="font-sans text-[11px]">{n} open</span>}{s === 'ok' && <CheckIcon className="size-3" />}</button>; })}</div>}
+    <Dialog open={adding} onOpenChange={setAdding}>
+      <DialogContent>
+        <DialogTitle>Add rooms</DialogTitle>
+        <DialogDescription>One or more numbers, ranges allowed: 101-157, 201, HSE01</DialogDescription>
+        <Input autoFocus value={newRooms} onChange={e => setNewRooms(e.target.value)} placeholder="101-157, 201-272" />
+        <p className="text-xs text-muted-foreground">{parseRoomList(newRooms).length} rooms recognised · existing ones are skipped</p>
+        <Button className="tone-pill" style={pill(tone, true)} onClick={addRooms}><Plus />Add</Button>
+      </DialogContent>
+    </Dialog>
     <Dialog open={!!sel} onOpenChange={o => !o && setSel(null)}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogTitle>Room {sel?.number}</DialogTitle>
