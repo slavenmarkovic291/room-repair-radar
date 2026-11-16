@@ -1,0 +1,10 @@
+DROP POLICY IF EXISTS "signed-in read" ON public.positions;
+CREATE POLICY "staff read" ON public.positions FOR SELECT TO authenticated USING (public.can_access_rooms());
+DROP POLICY IF EXISTS "signed-in read" ON public.duties;
+CREATE POLICY "staff read" ON public.duties FOR SELECT TO authenticated USING (public.can_access_rooms());
+DROP POLICY IF EXISTS "signed-in read" ON public.custom_holidays;
+CREATE POLICY "staff read" ON public.custom_holidays FOR SELECT TO authenticated USING (public.can_access_rooms());
+DROP POLICY IF EXISTS "Staff read room checks" ON public.room_checks;
+CREATE POLICY "Staff read room checks" ON public.room_checks FOR SELECT TO authenticated USING (public.can_access_rooms());
+DROP POLICY IF EXISTS "Staff read feed" ON public.team_feed;
+CREATE POLICY "Staff read feed" ON public.team_feed FOR SELECT TO authenticated USING (public.can_access_rooms());

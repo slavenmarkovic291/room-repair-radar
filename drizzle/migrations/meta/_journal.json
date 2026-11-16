@@ -8,6 +8,13 @@
       "when": 1794833605787,
       "tag": "0000_room_checks_team_feed",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794839836948,
+      "tag": "0001_restrict_staff_reads",
+      "breakpoints": true
     }
   ]
 }
