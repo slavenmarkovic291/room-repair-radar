@@ -45,7 +45,7 @@ export const Route = createFileRoute("/admin")({
 function AdminPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [state, setState] = useState<"loading" | "ok" | "supervisor" | "noadmin">("loading");
+  const [state, setState] = useState<"loading" | "ok" | "supervisor" | "staff" | "noadmin">("loading");
   const [allowed, setAllowed] = useState<string[]>([]);
   const [mtab, setMtab] = useState("plan");
 
@@ -54,8 +54,13 @@ function AdminPage() {
       const { userId, access } = await getAccess();
       if (!userId) return navigate({ to: "/auth", replace: true });
       if (access.kind === "admin") { setState("ok"); return; }
-      if (access.kind === "supervisor") { setAllowed(access.deps); navigate({ ...(await homePath()), replace: true }); return; }
-      if (access.kind === "staff") { navigate({ ...(await homePath()), replace: true }); return; }
+      if (access.kind === "supervisor" || access.kind === "staff") {
+        const home = await homePath();
+        // No department portal: stay here with the maintenance suite instead of redirect-looping.
+        if (home.to === "/admin") { setState("staff"); return; }
+        if (access.kind === "supervisor") setAllowed(access.deps);
+        navigate({ ...home, replace: true }); return;
+      }
       setState("noadmin");
     })();
   }, [navigate]);
@@ -82,14 +87,14 @@ function AdminPage() {
     <div className="min-h-screen">
       <header className="border-b bg-primary text-primary-foreground">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-4 px-4 py-3">
-          <span className="font-display text-lg font-black tracking-tight">HOTEL SUITE · {state === "ok" ? "Management" : "Supervisor"}</span>
+          <span className="font-display text-lg font-black tracking-tight">HOTEL SUITE · {state === "ok" ? "Management" : state === "staff" ? "Maintenance" : "Supervisor"}</span>
           <PortalLinks />
           <div className="ml-auto flex shrink-0 items-center gap-2"><ChangeOwnPassword header /><Button size="sm" variant="secondary" onClick={logout}>Sign out</Button></div>
         </div>
       </header>
       <main className="mx-auto max-w-[1600px] p-4">
         <SuiteModules admin={state === "ok"}>
-        {state === "supervisor" ? (
+        {state === "staff" ? <div /> : state === "supervisor" ? (
           <Tabs value={mtab} onValueChange={setMtab}>
             <TabsList className="grid h-auto w-full grid-cols-2 gap-1.5 rounded-none bg-transparent p-0 sm:inline-flex sm:w-auto">
               <TabsTrigger value="plan" className="tone-pill min-h-10 rounded-lg" style={pill(HOUSE, mtab === "plan")}>Shifts</TabsTrigger>
