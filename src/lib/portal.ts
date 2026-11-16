@@ -4,15 +4,23 @@ import { deptSlug } from "./staff-login";
 export type Access = { kind: "admin" } | { kind: "supervisor"; deps: string[] } | { kind: "staff"; dep: string | null } | { kind: "none" };
 
 /** Who is signed in and what they may see. */
+let cached: { uid: string; p: Promise<{ userId: string | null; access: Access }> } | null = null;
 export async function getAccess(): Promise<{ userId: string | null; access: Access }> {
-  const { data } = await supabase.auth.getUser();
-  const uid = data.user?.id;
-  if (!uid) return { userId: null, access: { kind: "none" } };
-  const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: uid, _role: "admin" });
+  // Local session read (no network round trip); access lookups cached per user.
+  const { data } = await supabase.auth.getSession();
+  const uid = data.session?.user.id;
+  if (!uid) { cached = null; return { userId: null, access: { kind: "none" } }; }
+  if (cached?.uid !== uid) { const p = loadAccess(uid); cached = { uid, p }; p.catch(() => { cached = null; }); }
+  return cached.p;
+}
+async function loadAccess(uid: string): Promise<{ userId: string | null; access: Access }> {
+  const [{ data: isAdmin }, { data: sup }, { data: emp }] = await Promise.all([
+    supabase.rpc("has_role", { _user_id: uid, _role: "admin" }),
+    supabase.from("department_supervisors").select("department_id").eq("user_id", uid),
+    supabase.from("employees").select("department_id").eq("user_id", uid).maybeSingle(),
+  ]);
   if (isAdmin) return { userId: uid, access: { kind: "admin" } };
-  const { data: sup } = await supabase.from("department_supervisors").select("department_id").eq("user_id", uid);
   if (sup?.length) return { userId: uid, access: { kind: "supervisor", deps: sup.map((x) => x.department_id) } };
-  const { data: emp } = await supabase.from("employees").select("department_id").eq("user_id", uid).maybeSingle();
   if (emp) return { userId: uid, access: { kind: "staff", dep: emp.department_id } };
   return { userId: uid, access: { kind: "none" } };
 }
@@ -36,3 +44,5 @@ export async function homePath(): Promise<Home> {
   const r = await rootDept(id ?? null);
   return r ? { to: "/$dept", params: { dept: deptSlug(r.name) } } : { to: "/admin" };
 }
+
+supabase.auth.onAuthStateChange((e) => { if (e === "SIGNED_OUT" || e === "SIGNED_IN") cached = null; });

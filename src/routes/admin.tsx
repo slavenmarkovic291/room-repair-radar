@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { homePath } from "@/lib/portal";
+import { getAccess, homePath } from "@/lib/portal";
 import { deptSlug } from "@/lib/staff-login";
 import { ShiftsPanel } from "@/components/ShiftsPanel";
 import { deptColor, inDept, ABSENCE_LABEL, useDepartments, useInvalidate, usePlanData, type Absence, type Employee } from "@/lib/data";
@@ -51,14 +51,11 @@ function AdminPage() {
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase.auth.getUser();
-      if (!data.user) return navigate({ to: "/auth", replace: true });
-      const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
-      if (isAdmin) { setState("ok"); return; }
-      const { data: sup } = await supabase.from("department_supervisors").select("department_id").eq("user_id", data.user.id);
-      if (sup?.length) { setAllowed(sup.map((x) => x.department_id)); navigate({ ...(await homePath()), replace: true }); return; }
-      const { data: own } = await supabase.from("employees").select("id").eq("user_id", data.user.id).maybeSingle();
-      if (own) { navigate({ ...(await homePath()), replace: true }); return; }
+      const { userId, access } = await getAccess();
+      if (!userId) return navigate({ to: "/auth", replace: true });
+      if (access.kind === "admin") { setState("ok"); return; }
+      if (access.kind === "supervisor") { setAllowed(access.deps); navigate({ ...(await homePath()), replace: true }); return; }
+      if (access.kind === "staff") { navigate({ ...(await homePath()), replace: true }); return; }
       setState("noadmin");
     })();
   }, [navigate]);

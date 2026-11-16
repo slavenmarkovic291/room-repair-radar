@@ -1,12 +1,14 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { BedDouble, Bell, BellOff, BellRing, CalendarDays, MessageCircle, Package, PanelBottom, PanelTop, Wrench } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { RoomChecks } from './RoomChecks';
-import { TeamFeed } from './TeamFeed';
-import { MaintenancePanel } from './MaintenancePanel';
-import { SupplyPanel } from './SupplyPanel';
+// Rooms is the start tab; other modules load only when opened.
+const TeamFeed = lazy(() => import('./TeamFeed').then(m => ({ default: m.TeamFeed })));
+const MaintenancePanel = lazy(() => import('./MaintenancePanel').then(m => ({ default: m.MaintenancePanel })));
+const SupplyPanel = lazy(() => import('./SupplyPanel').then(m => ({ default: m.SupplyPanel })));
+const Wait = () => <p className="py-8 text-muted-foreground">Loading…</p>;
 import { useMaintenanceAlerts } from '@/lib/maintenance-alerts';
 import { enableNotifications, disableNotifications, pushRegistered, notificationsSupported } from '@/lib/device-notify';
 import { HOUSE, pill, useDeptTone, type Tone } from '@/lib/dept-tone';
@@ -70,8 +72,8 @@ export function SuiteModules({ children }: { admin?: boolean; children: ReactNod
     </div>
     <TabsContent value="rooms"><RoomChecks /></TabsContent>
     <TabsContent value="schedule">{children}</TabsContent>
-    <TabsContent value="maintenance"><MaintenancePanel /></TabsContent>
-    <TabsContent value="supply"><SupplyPanel /></TabsContent>
-    <TabsContent value="feed"><TeamFeed /></TabsContent>
+    <TabsContent value="maintenance"><Suspense fallback={<Wait />}><MaintenancePanel /></Suspense></TabsContent>
+    <TabsContent value="supply"><Suspense fallback={<Wait />}><SupplyPanel /></Suspense></TabsContent>
+    <TabsContent value="feed"><Suspense fallback={<Wait />}><TeamFeed /></Suspense></TabsContent>
   </Tabs>;
 }

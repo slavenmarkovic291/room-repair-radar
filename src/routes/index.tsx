@@ -24,8 +24,8 @@ function Index() {
     (async () => {
       const module = new URLSearchParams(location.search).get('module');
       if (module && ['messenger','housekeeping','maintenance','supply'].includes(module)) sessionStorage.setItem('suite-open-module',module);
-      const { data } = await supabase.auth.getUser();
-      if (!data.user) { navigate({ to: "/auth", replace: true }); return; }
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) { navigate({ to: "/auth", replace: true }); return; }
       navigate({ ...(await homePath()), replace: true });
     })();
   }, [navigate]);
