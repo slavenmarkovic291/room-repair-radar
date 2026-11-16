@@ -66,6 +66,7 @@ function AdminPage() {
   async function logout() {
     await qc.cancelQueries();
     qc.clear();
+    Object.keys(localStorage).filter(k=>k.startsWith("cache:")).forEach(k=>localStorage.removeItem(k));
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   }

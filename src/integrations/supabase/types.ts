@@ -846,6 +846,53 @@ export type Database = {
         }
         Relationships: []
       }
+      room_checks: {
+        Row: {
+          checked_at: string
+          checked_by: string
+          checker_name: string
+          created_at: string
+          id: string
+          item: string
+          note: string
+          room_id: string
+          size: string | null
+          status: string
+        }
+        Insert: {
+          checked_at?: string
+          checked_by?: string
+          checker_name?: string
+          created_at?: string
+          id?: string
+          item: string
+          note?: string
+          room_id: string
+          size?: string | null
+          status: string
+        }
+        Update: {
+          checked_at?: string
+          checked_by?: string
+          checker_name?: string
+          created_at?: string
+          id?: string
+          item?: string
+          note?: string
+          room_id?: string
+          size?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_checks_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "hotel_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       room_status_events: {
         Row: {
           changed_by: string
@@ -1065,6 +1112,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      team_feed: {
+        Row: {
+          author_id: string
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+        }
+        Insert: {
+          author_id?: string
+          author_name?: string
+          body: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          author_id?: string
+          author_name?: string
+          body?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {

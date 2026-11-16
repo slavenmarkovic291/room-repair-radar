@@ -1,30 +1,26 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { BedDouble, Bell, BellOff, BellRing, Brush, CalendarDays, MessageCircle, Package, PanelBottom, PanelTop, Wrench } from 'lucide-react';
+import { BedDouble, Bell, BellOff, BellRing, CalendarDays, MessageCircle, Package, PanelBottom, PanelTop, Wrench } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { RoomStatus } from './RoomStatus';
-import { HousekeepingPanel } from './HousekeepingPanel';
+import { RoomChecks } from './RoomChecks';
+import { TeamFeed } from './TeamFeed';
 import { MaintenancePanel } from './MaintenancePanel';
 import { SupplyPanel } from './SupplyPanel';
-import { MessengerPanel } from './MessengerPanel';
-import { useDispatchAlerts } from '@/lib/housekeeping-dispatch-data';
-import { useMessageAlerts } from '@/lib/messenger-data';
 import { useMaintenanceAlerts } from '@/lib/maintenance-alerts';
 import { enableNotifications, disableNotifications, pushRegistered, notificationsSupported } from '@/lib/device-notify';
 import { HOUSE, pill, useDeptTone, type Tone } from '@/lib/dept-tone';
 
 const TABS = [
   { value: 'rooms', label: 'Rooms', icon: BedDouble },
-  { value: 'schedule', label: 'Schedule', icon: CalendarDays },
-  { value: 'housekeeping', label: 'Housekeeping', icon: Brush },
-  { value: 'maintenance', label: 'Maintenance', icon: Wrench },
+  { value: 'maintenance', label: 'Repairs', icon: Wrench },
   { value: 'supply', label: 'Supply', icon: Package },
-  { value: 'messenger', label: 'Messenger', icon: MessageCircle },
+  { value: 'feed', label: 'Team feed', icon: MessageCircle },
+  { value: 'schedule', label: 'Staff', icon: CalendarDays },
 ] as const;
 
-export function SuiteModules({ admin = false, children }: { admin?: boolean; children: ReactNode }) {
-  const [tab, setTab] = useState('rooms'), [bottom, setBottom] = useState(false), [sound, setSound] = useState(false);
+export function SuiteModules({ children }: { admin?: boolean; children: ReactNode }) {
+  const [tab, setTab] = useState('rooms'), [bottom, setBottom] = useState(false);
   const [perm, setPerm] = useState<string>('default');
   const [notifyBusy, setNotifyBusy] = useState(false);
   useEffect(() => {
@@ -37,10 +33,8 @@ export function SuiteModules({ admin = false, children }: { admin?: boolean; chi
     navigator.serviceWorker?.addEventListener('message',receive);
     return ()=>navigator.serviceWorker?.removeEventListener('message',receive);
   }, []);
-  const dispatchOpen = useDispatchAlerts(sound);
-  const unread = useMessageAlerts(tab !== 'messenger');
   const maintenanceNew = useMaintenanceAlerts();
-  const badges: Record<string, number> = { housekeeping: dispatchOpen, maintenance: maintenanceNew, messenger: unread };
+  const badges: Record<string, number> = { maintenance: maintenanceNew };
   async function askPermission() {
     setNotifyBusy(true);
     try {
@@ -54,12 +48,11 @@ export function SuiteModules({ admin = false, children }: { admin?: boolean; chi
     finally { setNotifyBusy(false); }
   }
   const tones: Record<string, Tone> = {
-    rooms: useDeptTone('Front desk'),
+    rooms: useDeptTone('Maintenance'),
     schedule: HOUSE,
-    housekeeping: useDeptTone('Housekeeping'),
     maintenance: useDeptTone('Maintenance'),
-    supply: useDeptTone('Supply'),
-    messenger: HOUSE,
+    supply: useDeptTone('Maintenance'),
+    feed: HOUSE,
   };
   return <Tabs value={tab} onValueChange={setTab} className={bottom ? 'pb-40' : ''}>
     <div className={`flex items-center gap-2 ${bottom ? 'fixed inset-x-0 bottom-0 z-40 border-t bg-background p-3' : 'border-b pb-3'}`}>
@@ -75,11 +68,10 @@ export function SuiteModules({ admin = false, children }: { admin?: boolean; chi
       {perm !== 'unsupported' && <Button disabled={notifyBusy} size="icon" variant="ghost" aria-label="Device notifications" title={perm === 'granted' ? 'Disable device notifications' : perm === 'denied' ? 'Notifications blocked' : 'Turn on notifications'} onClick={askPermission}>{perm === 'granted' ? <BellRing /> : perm === 'denied' ? <BellOff /> : <Bell className="animate-pulse" />}</Button>}
       <Button size="icon" variant="ghost" aria-label={bottom ? 'Move navigation to top' : 'Move navigation to bottom'} title={bottom ? 'Move navigation to top' : 'Move navigation to bottom'} onClick={() => setBottom(!bottom)}>{bottom ? <PanelTop /> : <PanelBottom />}</Button>
     </div>
-    <TabsContent value="rooms"><RoomStatus admin={admin} /></TabsContent>
+    <TabsContent value="rooms"><RoomChecks /></TabsContent>
     <TabsContent value="schedule">{children}</TabsContent>
-    <TabsContent value="housekeeping"><HousekeepingPanel sound={sound} setSound={setSound} /></TabsContent>
     <TabsContent value="maintenance"><MaintenancePanel /></TabsContent>
     <TabsContent value="supply"><SupplyPanel /></TabsContent>
-    <TabsContent value="messenger"><MessengerPanel /></TabsContent>
+    <TabsContent value="feed"><TeamFeed /></TabsContent>
   </Tabs>;
 }

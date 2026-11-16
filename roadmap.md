@@ -94,3 +94,10 @@
 - [ ] User check: run Auto-fill for Maintenance and confirm the result
 - [x] Auto-fill "Whole month" option; per-week caps kept (LN Mon–Sun, others Thu–Wed)
 - [x] Hours warning checks each Thu–Wed week (W1/W2) inside the pay period for RFT/RPT/Flex
+
+## Requested Nov 16 — maintenance remix
+- [x] Tabs reduced to Rooms, Repairs, Supply, Team feed, Staff (logins); username + PIN login kept.
+- [x] Room checklist (door frame, silicone, hairdryer, radiator + size, ceiling fan + note, floor, custom defects) with automatic name/time and history; offline ticks queued and synced.
+- [x] Team group feed with automatic author/time.
+- [ ] Room inventory: database is empty; needs the real room numbers from the user.
+- [ ] Signed-in check of ticks, feed and offline sync: remix has no user accounts yet.
