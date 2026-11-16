@@ -55,8 +55,8 @@ export function SuiteModules({ children }: { admin?: boolean; children: ReactNod
     feed: HOUSE,
   };
   return <Tabs value={tab} onValueChange={setTab} className={bottom ? 'pb-40' : ''}>
-    <div className={`flex items-center gap-2 ${bottom ? 'fixed inset-x-0 bottom-0 z-40 border-t bg-background p-3' : 'border-b pb-3'}`}>
-      <TabsList className="flex h-auto min-w-0 flex-1 flex-nowrap gap-1.5 overflow-x-auto rounded-none bg-transparent p-0 pt-2 sm:max-w-5xl">
+    <div className={`flex items-start gap-2 ${bottom ? 'fixed inset-x-0 bottom-0 z-40 border-t bg-background p-3' : 'border-b pb-3'}`}>
+      <TabsList className="flex h-auto min-w-0 flex-1 flex-wrap justify-start gap-1.5 rounded-none bg-transparent p-0 pt-2 sm:max-w-5xl">
         {TABS.map(({ value, label, icon: Icon }) => {
           const count = badges[value] ?? 0;
           return <TabsTrigger key={value} value={value} style={pill(tones[value] ?? HOUSE, tab === value)} className={`tone-pill relative min-h-11 shrink-0 rounded-lg px-3 py-2 text-sm ${count ? 'alert-ring' : ''}`}>
