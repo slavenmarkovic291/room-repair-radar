@@ -1,5 +1,5 @@
 export type Level = 'red' | 'amber' | 'green';
-export const CATEGORIES = ['consumables', 'tools', 'machinery', 'vehicles'] as const;
+export const CATEGORIES = ['consumables', 'tools', 'machinery', 'vehicles', 'keys'] as const;
 export type Category = (typeof CATEGORIES)[number];
 export const COMMON_AREAS = ['Hallway EG', 'Guest Laundry', 'Admin Office', 'Exterior'] as const;
 

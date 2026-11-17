@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { BedDouble, Bell, BellOff, BellRing, CalendarDays, MessageCircle, Package, PanelBottom, PanelTop, Wrench } from 'lucide-react';
+import { BarChart3, BedDouble, Flame, Gauge, Bell, BellOff, BellRing, CalendarDays, MessageCircle, Package, PanelBottom, PanelTop, Wrench } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -8,15 +8,22 @@ import { RoomChecks } from './RoomChecks';
 const TeamFeed = lazy(() => import('./TeamFeed').then(m => ({ default: m.TeamFeed })));
 const MaintenancePanel = lazy(() => import('./MaintenancePanel').then(m => ({ default: m.MaintenancePanel })));
 const SupplyPanel = lazy(() => import('./SupplyPanel').then(m => ({ default: m.SupplyPanel })));
+const SafetyPanel = lazy(() => import('./SafetyPanel').then(m => ({ default: m.SafetyPanel })));
+const MetersPanel = lazy(() => import('./MetersPanel').then(m => ({ default: m.MetersPanel })));
+const DashboardPanel = lazy(() => import('./DashboardPanel').then(m => ({ default: m.DashboardPanel })));
+import { useInventoryManager } from '@/lib/inventory-data';
 const Wait = () => <p className="py-8 text-muted-foreground">Loading…</p>;
 import { useMaintenanceAlerts } from '@/lib/maintenance-alerts';
 import { enableNotifications, disableNotifications, pushRegistered, notificationsSupported } from '@/lib/device-notify';
-import { HOUSE, pill, useDeptTone, type Tone } from '@/lib/dept-tone';
+import { ACTION, HOUSE, pill, type Tone } from '@/lib/dept-tone';
 
 const TABS = [
   { value: 'rooms', label: 'Rooms', icon: BedDouble },
   { value: 'maintenance', label: 'Repairs', icon: Wrench },
   { value: 'supply', label: 'Supply', icon: Package },
+  { value: 'safety', label: 'Safety', icon: Flame },
+  { value: 'meters', label: 'Meters', icon: Gauge },
+  { value: 'dashboard', label: 'Dashboard', icon: BarChart3 },
   { value: 'feed', label: 'Team feed', icon: MessageCircle },
   { value: 'schedule', label: 'Staff', icon: CalendarDays },
 ] as const;
@@ -36,6 +43,7 @@ export function SuiteModules({ children }: { admin?: boolean; children: ReactNod
     return ()=>navigator.serviceWorker?.removeEventListener('message',receive);
   }, []);
   const maintenanceNew = useMaintenanceAlerts();
+  const manager = !!useInventoryManager().data?.manager;
   const badges: Record<string, number> = { maintenance: maintenanceNew };
   async function askPermission() {
     setNotifyBusy(true);
@@ -50,16 +58,19 @@ export function SuiteModules({ children }: { admin?: boolean; children: ReactNod
     finally { setNotifyBusy(false); }
   }
   const tones: Record<string, Tone> = {
-    rooms: useDeptTone('Maintenance'),
+    rooms: ACTION.primary,
     schedule: HOUSE,
-    maintenance: useDeptTone('Maintenance'),
-    supply: useDeptTone('Maintenance'),
+    maintenance: ACTION.primary,
+    supply: ACTION.primary,
+    safety: ACTION.primary,
+    meters: ACTION.primary,
+    dashboard: ACTION.primary,
     feed: HOUSE,
   };
   return <Tabs value={tab} onValueChange={setTab} className={bottom ? 'pb-40' : ''}>
     <div className={`flex items-start gap-2 ${bottom ? 'fixed inset-x-0 bottom-0 z-40 border-t bg-background p-3' : 'border-b pb-3'}`}>
       <TabsList className="flex h-auto min-w-0 flex-1 flex-wrap justify-start gap-1.5 rounded-none bg-transparent p-0 pt-2 sm:max-w-5xl">
-        {TABS.map(({ value, label, icon: Icon }) => {
+        {TABS.filter(t => t.value !== 'dashboard' || manager).map(({ value, label, icon: Icon }) => {
           const count = badges[value] ?? 0;
           return <TabsTrigger key={value} value={value} style={pill(tones[value] ?? HOUSE, tab === value)} className={`tone-pill relative min-h-11 shrink-0 rounded-lg px-3 py-2 text-sm ${count ? 'alert-ring' : ''}`}>
             <Icon className="size-4" /><span>{label}</span>
@@ -74,6 +85,9 @@ export function SuiteModules({ children }: { admin?: boolean; children: ReactNod
     <TabsContent value="schedule">{children}</TabsContent>
     <TabsContent value="maintenance"><Suspense fallback={<Wait />}><MaintenancePanel /></Suspense></TabsContent>
     <TabsContent value="supply"><Suspense fallback={<Wait />}><SupplyPanel /></Suspense></TabsContent>
+    <TabsContent value="safety"><Suspense fallback={<Wait />}><SafetyPanel /></Suspense></TabsContent>
+    <TabsContent value="meters"><Suspense fallback={<Wait />}><MetersPanel /></Suspense></TabsContent>
+    {manager && <TabsContent value="dashboard"><Suspense fallback={<Wait />}><DashboardPanel /></Suspense></TabsContent>}
     <TabsContent value="feed"><Suspense fallback={<Wait />}><TeamFeed /></Suspense></TabsContent>
   </Tabs>;
 }

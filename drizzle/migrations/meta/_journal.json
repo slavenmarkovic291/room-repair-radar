@@ -22,6 +22,13 @@
       "when": 1794927872333,
       "tag": "0002_inventory_management",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794930298021,
+      "tag": "0003_keys_utilities_safety",
+      "breakpoints": true
     }
   ]
 }

@@ -12,16 +12,16 @@ import { Select,SelectContent,SelectItem,SelectTrigger,SelectValue } from '@/com
 import { supabase } from '@/integrations/supabase/client';
 import { useSupplyAccess,useSupplyRequests,attachSupplyFiles } from '@/lib/supply-data';
 import { supplySchema,SUPPLY_STATUS,validateSupplyAttachments } from '@/lib/supply';
-import { pill, solid, useDeptTone } from '@/lib/dept-tone';
+import { pill, solid, ACTION } from '@/lib/dept-tone';
 import { InventoryPanel } from './InventoryPanel';
 import type { Database } from '@/integrations/supabase/types';
 type Request=Database['public']['Tables']['supply_requests']['Row'];
 export function SupplyPanel(){
- const [view,setView]=useState<'stock'|'requests'>('stock'),tone=useDeptTone('Supply');
+ const [view,setView]=useState<'stock'|'requests'>('stock'),tone=ACTION.primary;
  return <section className="space-y-4 py-4"><div className="flex flex-wrap items-center gap-2"><h1 className="mr-auto font-display text-2xl font-bold">Supply</h1><Button size="sm" className="tone-pill" style={pill(tone,view==='stock')} onClick={()=>setView('stock')}>Inventory</Button><Button size="sm" className="tone-pill" style={pill(tone,view==='requests')} onClick={()=>setView('requests')}>Purchase requests</Button></div>{view==='stock'?<InventoryPanel/>:<SupplyRequests/>}</section>;
 }
 function SupplyRequests(){
- const access=useSupplyAccess(),requests=useSupplyRequests(!!access.data?.read),qc=useQueryClient(),tone=useDeptTone('Supply');
+ const access=useSupplyAccess(),requests=useSupplyRequests(!!access.data?.read),qc=useQueryClient(),tone=ACTION.primary;
  const [creating,setCreating]=useState(false),[selected,setSelected]=useState<Request|null>(null),[permissions,setPermissions]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [item,setItem]=useState(''),[department,setDepartment]=useState(''),[quantity,setQuantity]=useState('1'),[vendor,setVendor]=useState(''),[urgency,setUrgency]=useState('normal'),[notes,setNotes]=useState(''),[files,setFiles]=useState<File[]>([]),[status,setStatus]=useState('new'),[buyer,setBuyer]=useState(''),[filter,setFilter]=useState('all'),[search,setSearch]=useState('');
  const all=requests.data??[],rows=all.filter(r=>(filter==='all'||filter===r.status)&&`${r.item} ${r.requester_name} ${r.departments?.name}`.toLowerCase().includes(search.toLowerCase()));

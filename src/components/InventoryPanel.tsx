@@ -15,28 +15,30 @@ import { supabase } from '@/integrations/supabase/client';
 import { COMMON_AREAS, money, orderList, serviceLevel, stockLevel, type Category, type Level } from '@/lib/inventory';
 import { runTxn, useInventory, useInventoryLog, useInventoryManager, useOpenTickets, useRoomOptions, type Item } from '@/lib/inventory-data';
 import { sendInventoryAlerts } from '@/lib/inventory.functions';
-import { pill, solid, useDeptTone } from '@/lib/dept-tone';
+import { ACTION, pill, solid } from '@/lib/dept-tone';
+import { KeyRound } from 'lucide-react';
 
 const LEVEL: Record<Level, string> = { red: 'bg-room-occupied text-room-occupied-foreground', amber: 'bg-room-dirty text-room-dirty-foreground', green: 'bg-room-clean text-room-clean-foreground' };
 const Badge = ({ level, children }: { level: Level | null; children: React.ReactNode }) => <span className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-xs font-semibold ${level ? LEVEL[level] : 'bg-muted text-muted-foreground'}`}>{children}</span>;
-const TYPE_LABEL: Record<string, string> = { consume: 'Used', restock: 'Restocked', adjustment: 'Adjusted', tool_checkout: 'Checked out', tool_checkin: 'Returned', service_logged: 'Service done' };
+const TYPE_LABEL: Record<string, string> = { consume: 'Used', restock: 'Restocked', adjustment: 'Adjusted', tool_checkout: 'Checked out', tool_checkin: 'Returned', service_logged: 'Service done', key_checkout: 'Key out', key_checkin: 'Key returned' };
 const err = (e: unknown) => toast.error(e instanceof Error ? e.message : 'Something went wrong');
 
 function useRefresh() { const qc = useQueryClient(); return () => Promise.all([qc.invalidateQueries({ queryKey: ['inventory_items'] }), qc.invalidateQueries({ queryKey: ['inventory_transactions'] })]); }
 
 export function InventoryPanel() {
-  const items = useInventory(), role = useInventoryManager(), tone = useDeptTone('Supply');
+  const items = useInventory(), role = useInventoryManager(), tone = ACTION.primary;
   const manager = !!role.data?.manager;
   const [editing, setEditing] = useState<Partial<Item> | null>(null), [taking, setTaking] = useState<Item | null>(null), [restocking, setRestocking] = useState<Item | null>(null);
   if (items.isLoading) return <p className="py-8 text-muted-foreground">Loading inventory…</p>;
   if (items.error) return <p role="alert" className="py-8">Inventory could not be loaded. <Button onClick={() => items.refetch()}>Retry</Button></p>;
   const all = items.data ?? [];
-  const tabs: [Category | 'log', string][] = [['consumables', 'Consumables'], ['tools', 'Tools & Equipment'], ['machinery', 'Machinery'], ['vehicles', 'Vehicles & Fleet'], ['log', 'Audit log']];
+  const tabs: [Category | 'log', string][] = [['consumables', 'Consumables'], ['tools', 'Tools & Equipment'], ['machinery', 'Machinery'], ['vehicles', 'Vehicles & Fleet'], ['keys', 'Key Control'], ['log', 'Audit log']];
   return <section className="space-y-4">
     <Tabs defaultValue="consumables">
       <TabsList className="flex h-auto flex-wrap justify-start gap-1.5 bg-transparent p-0">{tabs.map(([v, l]) => <TabsTrigger key={v} value={v} className="tone-pill border" style={pill(tone, false)}>{l}</TabsTrigger>)}</TabsList>
       <TabsContent value="consumables"><Consumables items={all.filter(i => i.category === 'consumables')} manager={manager} onAdd={() => setEditing({ category: 'consumables', department: 'Maintenance' })} onEdit={setEditing} onTake={setTaking} onRestock={setRestocking} /></TabsContent>
       {(['tools', 'machinery', 'vehicles'] as const).map(c => <TabsContent key={c} value={c}><Equipment category={c} items={all.filter(i => i.category === c)} manager={manager} me={role.data?.me ?? null} onAdd={() => setEditing({ category: c, department: c === 'machinery' ? 'General' : 'Maintenance' })} onEdit={setEditing} /></TabsContent>)}
+      <TabsContent value="keys"><Keys items={all.filter(i => i.category === 'keys')} manager={manager} me={role.data?.me ?? null} onAdd={() => setEditing({ category: 'keys', department: 'Maintenance' })} onEdit={setEditing} /></TabsContent>
       <TabsContent value="log"><AuditLog /></TabsContent>
     </Tabs>
     {editing && <ItemDialog item={editing} close={() => setEditing(null)} />}
@@ -46,26 +48,26 @@ export function InventoryPanel() {
 }
 
 function Consumables({ items, manager, onAdd, onEdit, onTake, onRestock }: { items: Item[]; manager: boolean; onAdd: () => void; onEdit: (i: Item) => void; onTake: (i: Item) => void; onRestock: (i: Item) => void }) {
-  const tone = useDeptTone('Supply'), [lowOnly, setLowOnly] = useState(false), [search, setSearch] = useState('');
+  const tone = ACTION.primary, [lowOnly, setLowOnly] = useState(false), [search, setSearch] = useState('');
   const send = useServerFn(sendInventoryAlerts), [sending, setSending] = useState(false);
   const order = orderList(items), shown = (lowOnly ? order.rows : items.filter(i => !i.is_discontinued || manager)).filter(i => `${i.name} ${i.description}`.toLowerCase().includes(search.toLowerCase()));
   const total = items.reduce((s, i) => s + i.quantity_in_stock * Number(i.unit_price), 0);
   async function alert() { setSending(true); try { const r = await send(); toast.success(r.sent ? `Alert sent to ${r.to} (${r.items} items)` : 'Nothing new to report'); } catch (e) { err(e); } finally { setSending(false); } }
   return <div className="space-y-4 pt-3">
-    {order.rows.length > 0 && <div className="flex flex-wrap items-center gap-3 rounded-md border border-destructive/40 p-3"><AlertTriangle className="size-5 text-destructive" /><p className="flex-1 text-sm"><b>{order.rows.length} items need reordering</b>{manager && <> · estimated order cost <b>{money(order.cost)}</b></>}</p><Button size="sm" className="tone-pill" style={pill(tone, lowOnly)} onClick={() => setLowOnly(v => !v)}>{lowOnly ? 'Show all' : 'Low stock order list'}</Button>{manager && <Button size="sm" className="tone-pill" style={pill(tone, false)} disabled={sending} onClick={alert}><Mail />Email alert</Button>}</div>}
+    {order.rows.length > 0 && <div className="flex flex-wrap items-center gap-3 rounded-md border border-destructive/40 p-3"><AlertTriangle className="size-5 text-destructive" /><p className="flex-1 text-sm"><b>{order.rows.length} items need reordering</b>{manager && <> · estimated order cost <b>{money(order.cost)}</b></>}</p><Button size="sm" className="tone-pill" style={pill(ACTION.danger, lowOnly)} onClick={() => setLowOnly(v => !v)}>{lowOnly ? 'Show all' : 'Low stock order list'}</Button>{manager && <Button size="sm" className="tone-pill" style={pill(tone, false)} disabled={sending} onClick={alert}><Mail />Email alert</Button>}</div>}
     <div className="flex flex-wrap items-center gap-2"><Input className="min-w-0 flex-1" placeholder="Search items" aria-label="Search consumables" value={search} onChange={e => setSearch(e.target.value)} />{manager && <Button className="tone-fill" style={solid(tone)} onClick={onAdd}><Plus />Add new item</Button>}</div>
     {manager && <p className="text-sm text-muted-foreground">Total inventory value: <b className="text-foreground">{money(total)}</b></p>}
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{shown.map(i => <article key={i.id} className="space-y-2 rounded-md border p-3">
       <div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="font-semibold">{i.name}{i.is_discontinued && <span className="ml-2 text-xs text-muted-foreground">(discontinued)</span>}</h3><p className="text-sm text-muted-foreground">{i.description}</p></div><Badge level={stockLevel(i.quantity_in_stock, i.reorder_threshold)}>{i.quantity_in_stock} in stock</Badge></div>
       <p className="text-xs text-muted-foreground">Reorder if ≤ {i.reorder_threshold} · order {i.reorder_quantity}{manager && <> · {money(Number(i.unit_price))} each · value {money(i.quantity_in_stock * Number(i.unit_price))}</>}</p>
-      <div className="flex flex-wrap gap-2"><Button size="sm" className="tone-fill" style={solid(tone)} disabled={i.quantity_in_stock < 1} onClick={() => onTake(i)}><Minus />Take / use</Button>{manager && <><Button size="sm" className="tone-pill" style={pill(tone, false)} onClick={() => onRestock(i)}><ArrowDownToLine />Restock</Button><Button size="sm" className="tone-pill" style={pill(tone, false)} aria-label={`Edit ${i.name}`} onClick={() => onEdit(i)}><Pencil /></Button></>}</div>
+      <div className="flex flex-wrap gap-2"><Button size="sm" className="tone-fill" style={solid(tone)} disabled={i.quantity_in_stock < 1} onClick={() => onTake(i)}><Minus />Take / use</Button>{manager && <><Button size="sm" variant="success" onClick={() => onRestock(i)}><ArrowDownToLine />Restock</Button><Button size="sm" className="tone-pill" style={pill(tone, false)} aria-label={`Edit ${i.name}`} onClick={() => onEdit(i)}><Pencil /></Button></>}</div>
     </article>)}</div>
     {!shown.length && <p className="py-10 text-center text-muted-foreground">No items.</p>}
   </div>;
 }
 
 function Equipment({ category, items, manager, me, onAdd, onEdit }: { category: Category; items: Item[]; manager: boolean; me: string | null; onAdd: () => void; onEdit: (i: Item) => void }) {
-  const tone = useDeptTone('Supply'), log = useInventoryLog(), refresh = useRefresh(), [busy, setBusy] = useState<string | null>(null);
+  const tone = ACTION.primary, log = useInventoryLog(), refresh = useRefresh(), [busy, setBusy] = useState<string | null>(null);
   const holder = (i: Item) => log.data?.find(t => t.item_id === i.id && t.transaction_type === 'tool_checkout')?.user_name ?? 'someone';
   async function act(i: Item, type: string) { setBusy(i.id); try { await runTxn({ item: i.id, type }); await refresh(); toast.success(TYPE_LABEL[type]); } catch (e) { err(e); } finally { setBusy(null); } }
   const visible = items.filter(i => !i.is_discontinued || manager);
@@ -74,13 +76,34 @@ function Equipment({ category, items, manager, me, onAdd, onEdit }: { category: 
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{visible.map(i => { const s = serviceLevel(i.next_service_date); return <article key={i.id} className="space-y-2 rounded-md border p-3">
       <div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="font-semibold">{i.name}</h3><p className="text-sm text-muted-foreground">{i.department}{i.description && ` · ${i.description}`}</p></div>{i.next_service_date && <Badge level={s.level}>{s.days! < 0 ? `Overdue ${-s.days!} d` : `Service in ${s.days} d`}</Badge>}</div>
       <p className="text-xs text-muted-foreground">{i.last_service_date ? `Last service ${new Date(i.last_service_date).toLocaleDateString('en-US')}` : 'No service logged'}{i.next_service_date && ` · next ${new Date(i.next_service_date).toLocaleDateString('en-US')}`}{i.service_interval_days && ` · every ${i.service_interval_days} d`}{i.current_mileage_or_hours != null && ` · now ${i.current_mileage_or_hours}`}{i.next_service_mileage_or_hours != null && ` / service at ${i.next_service_mileage_or_hours}`}</p>
-      {category === 'tools' && <p className="text-sm">{i.assigned_to_user_id ? <>Held by <b>{i.assigned_to_user_id === me ? 'you' : holder(i)}</b></> : 'Available'}</p>}
+      {category === 'tools' && <p className="text-sm">{i.assigned_to_user_id ? <><Badge level="amber">Checked out</Badge> by <b>{i.assigned_to_user_id === me ? 'you' : i.current_holder_name ?? holder(i)}</b></> : <Badge level="green">Available</Badge>}</p>}
       <div className="flex flex-wrap gap-2">
-        {category === 'tools' && (i.assigned_to_user_id ? (i.assigned_to_user_id === me || manager) && <Button size="sm" className="tone-fill" style={solid(tone)} disabled={busy === i.id} onClick={() => act(i, 'tool_checkin')}><LogIn />Return</Button> : <Button size="sm" className="tone-fill" style={solid(tone)} disabled={busy === i.id} onClick={() => act(i, 'tool_checkout')}><LogOut />Check out</Button>)}
-        {manager && <><Button size="sm" className="tone-pill" style={pill(tone, false)} disabled={busy === i.id} onClick={() => act(i, 'service_logged')}><Wrench />Log service done</Button><Button size="sm" className="tone-pill" style={pill(tone, false)} aria-label={`Edit ${i.name}`} onClick={() => onEdit(i)}><Pencil /></Button></>}
+        {category === 'tools' && (i.assigned_to_user_id ? (i.assigned_to_user_id === me || manager) && <Button size="sm" variant="success" disabled={busy === i.id} onClick={() => act(i, 'tool_checkin')}><LogIn />Return</Button> : <Button size="sm" variant="warning" disabled={busy === i.id} onClick={() => act(i, 'tool_checkout')}><LogOut />Check out</Button>)}
+        {manager && <><Button size="sm" variant="success" disabled={busy === i.id} onClick={() => act(i, 'service_logged')}><Wrench />Log service done</Button><Button size="sm" className="tone-pill" style={pill(tone, false)} aria-label={`Edit ${i.name}`} onClick={() => onEdit(i)}><Pencil /></Button></>}
       </div>
     </article>; })}</div>
     {!visible.length && <p className="py-10 text-center text-muted-foreground">Nothing added yet.</p>}
+  </div>;
+}
+
+/** Keys & transponders: anyone checks out; holder or a supervisor returns. */
+function Keys({ items, manager, me, onAdd, onEdit }: { items: Item[]; manager: boolean; me: string | null; onAdd: () => void; onEdit: (i: Item) => void }) {
+  const refresh = useRefresh(), [busy, setBusy] = useState<string | null>(null), [search, setSearch] = useState('');
+  async function act(i: Item, type: string) { setBusy(i.id); try { await runTxn({ item: i.id, type }); await refresh(); toast.success(`${i.name}: ${TYPE_LABEL[type]}`); } catch (e) { err(e); } finally { setBusy(null); } }
+  const shown = items.filter(i => (!i.is_discontinued || manager) && `${i.name} ${i.description}`.toLowerCase().includes(search.toLowerCase()));
+  const out = items.filter(i => i.assigned_to_user_id).length;
+  return <div className="space-y-4 pt-3">
+    <div className="flex flex-wrap items-center gap-2"><Input className="min-w-0 flex-1" placeholder="Search keys" aria-label="Search keys" value={search} onChange={e => setSearch(e.target.value)} />{manager && <Button onClick={onAdd}><Plus />Add key</Button>}</div>
+    <p className="text-sm text-muted-foreground"><b className="text-foreground">{items.length - out}</b> available · <b className="text-foreground">{out}</b> checked out</p>
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{shown.map(i => { const mine = i.assigned_to_user_id === me; return <article key={i.id} className={`space-y-2 rounded-md border-2 p-3 ${i.assigned_to_user_id ? 'border-warning' : 'border-success'}`}>
+      <div className="flex items-start justify-between gap-2"><div className="flex min-w-0 gap-2"><KeyRound className="mt-0.5 size-5 shrink-0" /><div><h3 className="font-semibold">{i.name}</h3>{i.description && <p className="text-sm text-muted-foreground">{i.description}</p>}</div></div>{i.assigned_to_user_id ? <Badge level="amber">Checked out</Badge> : <Badge level="green">Available</Badge>}</div>
+      {i.assigned_to_user_id && <p className="text-sm">Holder: <b>{mine ? 'you' : i.current_holder_name ?? 'someone'}</b></p>}
+      <div className="flex flex-wrap gap-2">
+        {i.assigned_to_user_id ? (mine || manager) && <Button size="sm" variant="success" className="min-h-10" disabled={busy === i.id} onClick={() => act(i, 'key_checkin')}><LogIn />Return</Button> : <Button size="sm" variant="warning" className="min-h-10" disabled={busy === i.id} onClick={() => act(i, 'key_checkout')}><LogOut />Check out</Button>}
+        {manager && <Button size="sm" variant="neutral" aria-label={`Edit ${i.name}`} onClick={() => onEdit(i)}><Pencil /></Button>}
+      </div>
+    </article>; })}</div>
+    {!shown.length && <p className="py-10 text-center text-muted-foreground">No keys added yet.</p>}
   </div>;
 }
 
@@ -95,7 +118,7 @@ function AuditLog() {
 
 /** Take consumables; preset room/ticket when opened from a repair ticket. */
 export function TakeDialog({ item, close, presetLocation = '', presetTicket = null }: { item?: Item | null; close: () => void; presetLocation?: string; presetTicket?: string | null }) {
-  const rooms = useRoomOptions(), tickets = useOpenTickets(), items = useInventory(), refresh = useRefresh(), tone = useDeptTone('Supply');
+  const rooms = useRoomOptions(), tickets = useOpenTickets(), items = useInventory(), refresh = useRefresh(), tone = ACTION.primary;
   const [itemId, setItemId] = useState(item?.id ?? ''), [qty, setQty] = useState('1'), [dest, setDest] = useState(presetLocation), [ticket, setTicket] = useState(presetTicket ?? 'none'), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const chosen = item ?? items.data?.find(i => i.id === itemId);
   const options = [...(rooms.data ?? []).map(r => r.number), ...COMMON_AREAS];
@@ -122,13 +145,13 @@ export function TakeDialog({ item, close, presetLocation = '', presetTicket = nu
 }
 
 function RestockDialog({ item, close }: { item: Item; close: () => void }) {
-  const refresh = useRefresh(), tone = useDeptTone('Supply'), [qty, setQty] = useState(String(item.reorder_quantity || 1)), [busy, setBusy] = useState(false);
+  const refresh = useRefresh(), tone = ACTION.primary, [qty, setQty] = useState(String(item.reorder_quantity || 1)), [busy, setBusy] = useState(false);
   async function submit(e: FormEvent) { e.preventDefault(); setBusy(true); try { await runTxn({ item: item.id, type: 'restock', quantity: Number(qty), location: 'Restock' }); await refresh(); toast.success('Stock updated'); close(); } catch (e) { err(e); } finally { setBusy(false); } }
   return <Dialog open onOpenChange={v => { if (!v && !busy) close(); }}><DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-sm"><DialogTitle>Restock {item.name}</DialogTitle><DialogDescription>{item.quantity_in_stock} in stock now</DialogDescription><form className="space-y-4" onSubmit={submit}><div className="space-y-1.5"><Label htmlFor="restock-qty">Quantity received</Label><Input id="restock-qty" type="number" min={1} required value={qty} onChange={e => setQty(e.target.value)} /></div><Button type="submit" className="tone-fill w-full" style={solid(tone)} disabled={busy}>Add to stock</Button></form></DialogContent></Dialog>;
 }
 
 function ItemDialog({ item, close }: { item: Partial<Item>; close: () => void }) {
-  const refresh = useRefresh(), tone = useDeptTone('Supply'), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const refresh = useRefresh(), tone = ACTION.primary, [busy, setBusy] = useState(false), [error, setError] = useState('');
   const [f, setF] = useState({ name: item.name ?? '', description: item.description ?? '', department: item.department ?? 'Maintenance', unit_price: String(item.unit_price ?? 0), quantity_in_stock: String(item.quantity_in_stock ?? 0), reorder_threshold: String(item.reorder_threshold ?? 0), reorder_quantity: String(item.reorder_quantity ?? 0), is_discontinued: item.is_discontinued ?? false, service_interval_days: item.service_interval_days?.toString() ?? '', last_service_date: item.last_service_date ?? '', next_service_date: item.next_service_date ?? '', current_mileage_or_hours: item.current_mileage_or_hours?.toString() ?? '', next_service_mileage_or_hours: item.next_service_mileage_or_hours?.toString() ?? '' });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF(p => ({ ...p, [k]: e.target.value }));
   const cat = item.category as Category, consumable = cat === 'consumables', heavy = cat === 'vehicles' || cat === 'machinery';

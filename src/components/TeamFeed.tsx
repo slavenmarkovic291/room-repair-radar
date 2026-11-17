@@ -6,11 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { cacheGet, cacheSet } from '@/lib/offline-store';
-import { pill, useDeptTone } from '@/lib/dept-tone';
+import { pill, ACTION } from '@/lib/dept-tone';
 
 type Post = { id: string; body: string; author_id: string; author_name: string; created_at: string };
 export function TeamFeed() {
-  const qc = useQueryClient(), tone = useDeptTone('Maintenance');
+  const qc = useQueryClient(), tone = ACTION.primary;
   const [me, setMe] = useState<string>(), [draft, setDraft] = useState(''), [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const feed = useQuery({ queryKey: ['team_feed'], queryFn: async () => { const { data, error } = await supabase.from('team_feed').select('*').order('created_at', { ascending: false }).limit(300); if (error) throw error; cacheSet('feed', data); return data as Post[]; }, initialData: () => cacheGet<Post[]>('feed'), networkMode: 'always', retry: false });

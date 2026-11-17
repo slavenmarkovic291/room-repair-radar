@@ -26,7 +26,8 @@
 - Guest-list OCR copies printed dates verbatim into a separate extraction schema; shared deterministic parsing validates and normalizes them before preview/save, preventing AI month/day conversion errors.
 
 - Maintenance photo controls expose a native file input over the design-system control without forced capture or synthetic clicks, keeping selection compatible with mobile browser pickers.
-- Tappable controls are tinted with the owning department's colour via the tone-fill/tone-pill classes and src/lib/dept-tone.ts helpers, never with hardcoded colour utilities, so every screen matches its department and stays readable on a phone.
+- Controls are coloured by action through semantic tokens (action/success/warning/destructive/neutral Button variants, ACTION tones in src/lib/dept-tone.ts), never hardcoded colour utilities, so meaning stays consistent and readable in light and dark mode.
+- Dashboard KPIs, compliance traffic lights and meter spike detection are pure functions in src/lib/kpi.ts so the rules stay testable.
 - Each hotel deploys a separate app/backend; notification configuration and subscriptions are per deployment to prevent cross-hotel data mixing.
 - Notifications originate from database triggers into an event-deduplicated delivery table and pg_net callbacks; capability authentication and audience rechecks protect delivery, while failures never roll back core records and management retries are bounded.
 - Offline app-shell caching uses vite-plugin-pwa generateSW at /sw.js with a single preview-safe registrar; imported /messaging-sw.js preserves push in production and messaging-only previews, while authenticated APIs and private files remain uncached to preserve access boundaries.

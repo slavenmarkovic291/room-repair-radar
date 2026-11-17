@@ -239,3 +239,32 @@
 :root { --alert: oklch(0.72 0.19 50); --alert-foreground: oklch(0.2 0.04 50); }
 .alert-badge { background: var(--alert); color: var(--alert-foreground); box-shadow: 0 0 0 2px var(--background); }
 .alert-ring { box-shadow: 0 0 0 2px var(--alert); }
+
+/* Action colours: blue = primary/save, green = done/available, amber = in work/warning, red = delete/urgent, slate = neutral. */
+@theme inline {
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-neutral: var(--neutral);
+  --color-neutral-foreground: var(--neutral-foreground);
+}
+:root {
+  --action: oklch(0.51 0.23 268);
+  --action-foreground: oklch(0.99 0 0);
+  --success: oklch(0.6 0.15 160);
+  --success-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.72 0.17 60);
+  --warning-foreground: oklch(0.2 0.04 60);
+  --neutral: oklch(0.93 0.01 255);
+  --neutral-foreground: oklch(0.3 0.03 255);
+}
+.dark {
+  --action: oklch(0.62 0.2 268);
+  --success: oklch(0.66 0.15 160);
+  --warning: oklch(0.76 0.16 60);
+  --neutral: oklch(0.32 0.02 255);
+  --neutral-foreground: oklch(0.92 0.01 255);
+}

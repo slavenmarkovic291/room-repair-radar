@@ -8,13 +8,13 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/compone
 import { supabase } from '@/integrations/supabase/client';
 import { CHECK_ITEMS, parseRoomList, isOpen, latestByItem, roomState, type Check } from '@/lib/room-checks';
 import { cacheGet, cacheSet, enqueue, flushQueue, readQueue } from '@/lib/offline-store';
-import { pill, useDeptTone } from '@/lib/dept-tone';
+import { pill, ACTION } from '@/lib/dept-tone';
 
 type Room = { id: string; number: string; floor: number };
 const fmt = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 export function RoomChecks() {
-  const tone = useDeptTone('Maintenance'), qc = useQueryClient();
+  const tone = ACTION.primary, qc = useQueryClient();
   const rooms = useQuery({ queryKey: ['mt_rooms'], queryFn: async () => { const { data, error } = await supabase.from('hotel_rooms').select('id,number,floor').order('number'); if (error) throw error; cacheSet('rooms', data); return data as Room[]; }, initialData: () => cacheGet<Room[]>('rooms'), networkMode: 'always', retry: false });
   const checks = useQuery({ queryKey: ['room_checks'], queryFn: async () => { const { data, error } = await supabase.from('room_checks').select('room_id,item,status,note,size,checker_name,checked_at').order('checked_at', { ascending: false }).limit(5000); if (error) throw error; cacheSet('checks', data); return data as Check[]; }, initialData: () => cacheGet<Check[]>('checks'), networkMode: 'always', retry: false, refetchInterval: 30000 });
   const [queue, setQueue] = useState(0), [online, setOnline] = useState(true), [me, setMe] = useState('Me');
@@ -66,7 +66,7 @@ export function RoomChecks() {
     <div className="flex flex-wrap gap-2">
       <Button size="sm" className="tone-pill" style={pill(tone, floor === 'all')} onClick={() => setFloor('all')}>All floors</Button>
       {floors.map(f => <Button key={f} size="sm" className="tone-pill" style={pill(tone, floor === f)} onClick={() => setFloor(f)}>{f === 0 ? 'House' : `Floor ${f}`}</Button>)}
-      <Button size="sm" className="tone-pill" style={pill(tone, openOnly)} onClick={() => setOpenOnly(!openOnly)}>Open defects only</Button>
+      <Button size="sm" className="tone-pill" style={pill(ACTION.danger, openOnly)} onClick={() => setOpenOnly(!openOnly)}>Open defects only</Button>
     </div>
     <div className="relative max-w-xs"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input className="pl-9" placeholder="Room number" aria-label="Search room number" value={search} onChange={e => setSearch(e.target.value)} /></div>
     {!rooms.data ? <p className="py-10 text-muted-foreground">{rooms.isError ? 'Rooms could not be loaded. Connect once to download them.' : 'Loading rooms…'}</p> :
@@ -85,17 +85,17 @@ export function RoomChecks() {
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogTitle>Room {sel?.number}</DialogTitle>
         <DialogDescription>Each tap is saved with your name and the time{!online ? ' — offline, will sync later' : ''}.</DialogDescription>
-        <Button className="tone-pill" style={pill(tone, true)} onClick={allOk}><CheckIcon />All OK</Button>
+        <Button variant="success" onClick={allOk}><CheckIcon />All OK</Button>
         <div className="space-y-4">{CHECK_ITEMS.map(i => { const cur = sel ? latest.get(`${sel.id}|${i.key}`) : undefined;
           return <div key={i.key} className="space-y-2 border-b pb-3">
             <div className="flex items-baseline justify-between gap-2"><span className="font-semibold">{i.label}</span>{cur && <span className={`text-xs ${isOpen(cur.status) ? 'font-semibold text-destructive' : 'text-muted-foreground'}`}>{cur.status}{cur.size ? ` · ${cur.size}` : ''} · {fmt(cur.checked_at)} · {cur.checker_name}</span>}</div>
             {i.sizes && <div className="flex flex-wrap gap-1">{i.sizes.map(s => <Button key={s} size="sm" className="tone-pill h-8" style={pill(tone, size[i.key] === s)} onClick={() => setSize({ ...size, [i.key]: s })}>{s}</Button>)}</div>}
             {i.noteHint && <Input placeholder={`Note (${i.noteHint})`} value={note[i.key] ?? ''} onChange={e => setNote({ ...note, [i.key]: e.target.value })} />}
-            <div className="flex flex-wrap gap-1.5">{i.options.map(o => <Button key={o} size="sm" className="tone-pill min-h-10" style={pill(tone, cur?.status === o)} onClick={() => tick(i.key, o)}>{cur?.status === o && <CheckIcon />}{o}</Button>)}</div>
+            <div className="flex flex-wrap gap-1.5">{i.options.map(o => <Button key={o} size="sm" className="tone-pill min-h-10" style={pill(o === 'OK' || !isOpen(o) ? ACTION.success : ACTION.danger, cur?.status === o)} onClick={() => tick(i.key, o)}>{cur?.status === o && <CheckIcon />}{o}</Button>)}</div>
           </div>; })}</div>
         <div className="space-y-2">
           <p className="font-semibold">Other repair / defect</p>
-          {customOpen.map(c => <div key={c.item} className="flex flex-wrap items-center justify-between gap-2 text-sm"><span>{c.item} · <b className={isOpen(c.status) ? 'text-destructive' : ''}>{c.status}</b> · {c.checker_name}</span>{isOpen(c.status) && <Button size="sm" className="tone-pill" style={pill(tone, false)} onClick={() => tick(c.item, 'Fixed')}>Mark fixed</Button>}</div>)}
+          {customOpen.map(c => <div key={c.item} className="flex flex-wrap items-center justify-between gap-2 text-sm"><span>{c.item} · <b className={isOpen(c.status) ? 'text-destructive' : ''}>{c.status}</b> · {c.checker_name}</span>{isOpen(c.status) && <Button size="sm" variant="success" onClick={() => tick(c.item, 'Fixed')}>Mark fixed</Button>}</div>)}
           <div className="flex gap-2"><Input placeholder="e.g. Lamp broken" value={customItem} onChange={e => setCustomItem(e.target.value)} /><Button className="tone-pill" style={pill(tone, true)} disabled={!customItem.trim()} onClick={async () => { await tick(customItem.trim(), 'Defect'); setCustomItem(''); }}><Plus />Report</Button></div>
         </div>
         <details><summary className="cursor-pointer text-sm font-semibold">History ({history.length})</summary>

@@ -55,3 +55,7 @@ export function pill(t: Tone, active: boolean): CSSProperties {
   if (active) return vars(t.color, shade(t.color, 0.16), t.fg, t.color, `0 2px 10px -2px ${alpha(t.color, 0.65)}`);
   return vars(alpha(t.color, 0.14), alpha(t.color, 0.28), readable(t.color), alpha(t.color, 0.55), "none");
 }
+
+/** Action colours for tinted pills/badges: primary blue, success green, warning amber, danger red, neutral slate. */
+export const ACTION = { primary: tone("#4338ca"), success: tone("#059669"), warning: tone("#d97706"), danger: tone("#dc2626"), neutral: tone("#475569") } as const;
+export type ActionKind = keyof typeof ACTION;

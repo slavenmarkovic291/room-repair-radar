@@ -604,6 +604,7 @@ export type Database = {
           assigned_to_user_id: string | null
           category: string
           created_at: string
+          current_holder_name: string | null
           current_mileage_or_hours: number | null
           department: string
           description: string
@@ -625,6 +626,7 @@ export type Database = {
           assigned_to_user_id?: string | null
           category: string
           created_at?: string
+          current_holder_name?: string | null
           current_mileage_or_hours?: number | null
           department?: string
           description?: string
@@ -646,6 +648,7 @@ export type Database = {
           assigned_to_user_id?: string | null
           category?: string
           created_at?: string
+          current_holder_name?: string | null
           current_mileage_or_hours?: number | null
           department?: string
           description?: string
@@ -780,6 +783,42 @@ export type Database = {
           status?: string
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      meter_readings: {
+        Row: {
+          id: string
+          meter_type: string
+          note: string
+          photo_proof: string | null
+          reading_value: number
+          recorded_at: string
+          recorded_by: string
+          recorder_name: string
+          unit: string
+        }
+        Insert: {
+          id?: string
+          meter_type: string
+          note?: string
+          photo_proof?: string | null
+          reading_value: number
+          recorded_at?: string
+          recorded_by?: string
+          recorder_name?: string
+          unit: string
+        }
+        Update: {
+          id?: string
+          meter_type?: string
+          note?: string
+          photo_proof?: string | null
+          reading_value?: number
+          recorded_at?: string
+          recorded_by?: string
+          recorder_name?: string
+          unit?: string
         }
         Relationships: []
       }
@@ -1051,6 +1090,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      safety_items: {
+        Row: {
+          created_at: string
+          id: string
+          inspector_name: string
+          interval_months: number
+          item_name: string
+          kind: string
+          last_inspection_date: string | null
+          location: string
+          next_due_date: string | null
+          updated_at: string
+          updated_by_name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          inspector_name?: string
+          interval_months?: number
+          item_name: string
+          kind: string
+          last_inspection_date?: string | null
+          location: string
+          next_due_date?: string | null
+          updated_at?: string
+          updated_by_name?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          inspector_name?: string
+          interval_months?: number
+          item_name?: string
+          kind?: string
+          last_inspection_date?: string | null
+          location?: string
+          next_due_date?: string | null
+          updated_at?: string
+          updated_by_name?: string
+        }
+        Relationships: []
       }
       shift_presets: {
         Row: {
@@ -1386,6 +1467,7 @@ export type Database = {
           assigned_to_user_id: string | null
           category: string
           created_at: string
+          current_holder_name: string | null
           current_mileage_or_hours: number | null
           department: string
           description: string
