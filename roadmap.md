@@ -102,3 +102,10 @@
 - [x] "Add room" button (admins; ranges like 101-157). Original app room list is not stored in code — user enters numbers.
 - [x] Login: existing account granted manager rights (first-admin rule had not run).
 - [ ] Signed-in check of ticks, feed and offline sync: remix has no user accounts yet.
+
+## Requested Nov 17 — enterprise features (waiting on answers)
+- [ ] Colour-coded buttons by action type (conflicts with department-colour rule — asked user)
+- [ ] Key Control sub-tab in Supply (check out / return, holder, audit)
+- [ ] Utilities meter readings (water, electricity, gas; optional photo)
+- [ ] Fire & life safety inspections with green/amber/red status
+- [ ] Management dashboard: material cost per room, top-5 defects, repair time by priority, compliance traffic light
