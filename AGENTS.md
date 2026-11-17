@@ -36,3 +36,4 @@
 - Personal shift times (A/B weeks, winter, weekend) and manual-only live on the employee row and are resolved by src/lib/shift-times.ts before department shifts, so per-person rules need no code changes.
 - Shift plan row order (A–Z or grouped by job title) is a display-only preference in src/lib/plan-order.ts; auto-fill, hour checks and every write must stay independent of it so grouping can never change who is scheduled.
 - Room maintenance checks are an append-only log (latest entry per room+item is current); offline ticks queue in localStorage with client ids and sync idempotently, author/time stamped by DB trigger.
+- Inventory stock, tool check-out and service changes go through the process_inventory_transaction database function (role checks, no negative stock, audit row in one step); pure badge/order rules live in src/lib/inventory.ts. Inventory alerts use the hotel SMTP account, not a separate email provider.

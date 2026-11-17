@@ -599,6 +599,133 @@ export type Database = {
           },
         ]
       }
+      inventory_items: {
+        Row: {
+          assigned_to_user_id: string | null
+          category: string
+          created_at: string
+          current_mileage_or_hours: number | null
+          department: string
+          description: string
+          id: string
+          is_discontinued: boolean
+          last_service_date: string | null
+          name: string
+          next_service_date: string | null
+          next_service_mileage_or_hours: number | null
+          quantity_in_stock: number
+          reorder_notified_at: string | null
+          reorder_quantity: number
+          reorder_threshold: number
+          service_interval_days: number | null
+          unit_price: number
+          updated_at: string
+        }
+        Insert: {
+          assigned_to_user_id?: string | null
+          category: string
+          created_at?: string
+          current_mileage_or_hours?: number | null
+          department?: string
+          description?: string
+          id?: string
+          is_discontinued?: boolean
+          last_service_date?: string | null
+          name: string
+          next_service_date?: string | null
+          next_service_mileage_or_hours?: number | null
+          quantity_in_stock?: number
+          reorder_notified_at?: string | null
+          reorder_quantity?: number
+          reorder_threshold?: number
+          service_interval_days?: number | null
+          unit_price?: number
+          updated_at?: string
+        }
+        Update: {
+          assigned_to_user_id?: string | null
+          category?: string
+          created_at?: string
+          current_mileage_or_hours?: number | null
+          department?: string
+          description?: string
+          id?: string
+          is_discontinued?: boolean
+          last_service_date?: string | null
+          name?: string
+          next_service_date?: string | null
+          next_service_mileage_or_hours?: number | null
+          quantity_in_stock?: number
+          reorder_notified_at?: string | null
+          reorder_quantity?: number
+          reorder_threshold?: number
+          service_interval_days?: number | null
+          unit_price?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      inventory_transactions: {
+        Row: {
+          created_at: string
+          id: string
+          item_id: string
+          location_or_purpose: string
+          maintenance_request_id: string | null
+          quantity_change: number
+          room_id: string | null
+          transaction_type: string
+          user_id: string
+          user_name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          item_id: string
+          location_or_purpose?: string
+          maintenance_request_id?: string | null
+          quantity_change?: number
+          room_id?: string | null
+          transaction_type: string
+          user_id: string
+          user_name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_id?: string
+          location_or_purpose?: string
+          maintenance_request_id?: string | null
+          quantity_change?: number
+          room_id?: string | null
+          transaction_type?: string
+          user_id?: string
+          user_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_transactions_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_transactions_maintenance_request_id_fkey"
+            columns: ["maintenance_request_id"]
+            isOneToOne: false
+            referencedRelation: "maintenance_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_transactions_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "hotel_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       maintenance_requests: {
         Row: {
           assignee_ids: string[]
@@ -1171,6 +1298,7 @@ export type Database = {
         Returns: boolean
       }
       can_manage_housekeeping: { Args: never; Returns: boolean }
+      can_manage_inventory: { Args: never; Returns: boolean }
       can_manage_supply: { Args: never; Returns: boolean }
       can_mark_room_dnd: { Args: never; Returns: boolean }
       can_read_department: {
@@ -1244,6 +1372,43 @@ export type Database = {
       notification_recipient_allowed: {
         Args: { _kind: string; _target?: string; _user: string }
         Returns: boolean
+      }
+      process_inventory_transaction: {
+        Args: {
+          _item_id: string
+          _location?: string
+          _quantity?: number
+          _request_id?: string
+          _room_id?: string
+          _type: string
+        }
+        Returns: {
+          assigned_to_user_id: string | null
+          category: string
+          created_at: string
+          current_mileage_or_hours: number | null
+          department: string
+          description: string
+          id: string
+          is_discontinued: boolean
+          last_service_date: string | null
+          name: string
+          next_service_date: string | null
+          next_service_mileage_or_hours: number | null
+          quantity_in_stock: number
+          reorder_notified_at: string | null
+          reorder_quantity: number
+          reorder_threshold: number
+          service_interval_days: number | null
+          unit_price: number
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "inventory_items"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       remove_admin: { Args: { _user_id: string }; Returns: undefined }
       remove_supervisor: { Args: { _id: string }; Returns: undefined }

@@ -15,6 +15,13 @@
       "when": 1794839836948,
       "tag": "0001_restrict_staff_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794927872333,
+      "tag": "0002_inventory_management",
+      "breakpoints": true
     }
   ]
 }
