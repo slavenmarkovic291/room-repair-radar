@@ -1,5 +1,10 @@
 # Roadmap
 
+## Requested Nov 19 — exports and room assets
+- [x] Selectable management PDF / Excel exports for every module and Supply category, including key history and KPIs (18 report options, paginated reads).
+- [x] Room equipment / appliance serial-number register with room assignment, search and automatic editor/time.
+- [x] Signed-in create/edit/readback and deletion verified; PDF and Excel downloads checked, 13 Excel formulas recalculated without errors, mobile layout without overflow, five tests pass. Physical iOS share sheet remains device-dependent.
+
 ## Requested Nov 7 — offline PWA
 - [x] Add generated offline app-shell caching and startup registration, preserve push handlers; six tests pass, preview has no offline registration, generated worker serves visited pages/assets and fallback with server disconnected in an isolated browser test. Private live data and server actions still require a connection.
 - [ ] Verify published Hotel Suite offline startup and closed-app push on a phone: requires publication and a real subscribed device; current verification covers the generated worker, not authenticated offline hotel workflows.

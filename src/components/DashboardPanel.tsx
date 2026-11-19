@@ -4,6 +4,7 @@ import { money } from '@/lib/inventory';
 import { costPerRoom, mttr, topDefects, traffic } from '@/lib/kpi';
 import { useSafety } from './SafetyPanel';
 import { Button } from '@/components/ui/button';
+import { ManagementExports } from './ManagementExports';
 
 const q = <T,>(key: string, fn: () => PromiseLike<{ data: T | null; error: unknown }>) => ({ queryKey: ['dashboard', key], queryFn: async () => { const { data, error } = await fn(); if (error) throw error; return data ?? ([] as T); } });
 
@@ -27,6 +28,7 @@ export function DashboardPanel() {
   const hrs = (h: number | null) => h == null ? '—' : h < 48 ? `${h} h` : `${Math.round(h / 24 * 10) / 10} days`;
   return <section className="space-y-4 py-4">
     <h1 className="font-display text-2xl font-bold">Management dashboard</h1>
+    <ManagementExports />
     <div className="grid gap-4 lg:grid-cols-2">
       <Card title="Compliance traffic light">{lights.map(l => <div key={l.label} className="flex flex-wrap items-center justify-between gap-2 py-1.5"><span className="font-medium">{l.label}</span><span className="flex gap-1.5 text-xs font-semibold"><Dot cls="bg-success text-success-foreground" n={l.c.green} t="valid" /><Dot cls="bg-warning text-warning-foreground" n={l.c.amber} t="≤30 d" /><Dot cls="bg-destructive text-destructive-foreground" n={l.c.red} t="overdue" />{l.c.none > 0 && <Dot cls="bg-neutral text-neutral-foreground" n={l.c.none} t="no date" />}</span></div>)}</Card>
       <Card title="Mean time to repair">{(['urgent', 'normal'] as const).map(k => <div key={k} className="flex items-baseline justify-between py-1.5"><span className={`rounded px-2 py-0.5 text-xs font-semibold ${k === 'urgent' ? 'bg-destructive text-destructive-foreground' : 'bg-action text-action-foreground'}`}>{k === 'urgent' ? 'Urgent' : 'Normal / low'}</span><span><b className="text-2xl">{hrs(m[k].hours)}</b> <span className="text-xs text-muted-foreground">from {m[k].count} finished</span></span></div>)}</Card>

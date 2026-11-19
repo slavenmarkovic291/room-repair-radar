@@ -29,6 +29,13 @@
       "when": 1794930298021,
       "tag": "0003_keys_utilities_safety",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795073452366,
+      "tag": "0004_room_asset_register",
+      "breakpoints": true
     }
   ]
 }

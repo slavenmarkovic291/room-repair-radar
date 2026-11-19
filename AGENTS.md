@@ -38,3 +38,5 @@
 - Shift plan row order (A–Z or grouped by job title) is a display-only preference in src/lib/plan-order.ts; auto-fill, hour checks and every write must stay independent of it so grouping can never change who is scheduled.
 - Room maintenance checks are an append-only log (latest entry per room+item is current); offline ticks queue in localStorage with client ids and sync idempotently, author/time stamped by DB trigger.
 - Inventory stock, tool check-out and service changes go through the process_inventory_transaction database function (role checks, no negative stock, audit row in one step); pure badge/order rules live in src/lib/inventory.ts. Inventory alerts use the hotel SMTP account, not a separate email provider.
+- Management reports paginate caller-scoped reads and generate PDF/Excel only on demand; prepare files before download to preserve mobile user activation.
+- Room assets reference rooms; RLS limits writes to hotel staff and deletion to inventory managers, while a trigger stamps immutable creator and current editor identities.

@@ -1012,6 +1012,74 @@ export type Database = {
         }
         Relationships: []
       }
+      room_assets: {
+        Row: {
+          brand: string
+          category: string
+          created_at: string
+          created_by: string
+          created_by_name: string
+          id: string
+          installed_on: string | null
+          model: string
+          name: string
+          note: string
+          room_id: string
+          serial_number: string
+          status: string
+          updated_at: string
+          updated_by: string
+          updated_by_name: string
+          warranty_until: string | null
+        }
+        Insert: {
+          brand?: string
+          category?: string
+          created_at?: string
+          created_by?: string
+          created_by_name?: string
+          id?: string
+          installed_on?: string | null
+          model?: string
+          name: string
+          note?: string
+          room_id: string
+          serial_number: string
+          status?: string
+          updated_at?: string
+          updated_by?: string
+          updated_by_name?: string
+          warranty_until?: string | null
+        }
+        Update: {
+          brand?: string
+          category?: string
+          created_at?: string
+          created_by?: string
+          created_by_name?: string
+          id?: string
+          installed_on?: string | null
+          model?: string
+          name?: string
+          note?: string
+          room_id?: string
+          serial_number?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string
+          updated_by_name?: string
+          warranty_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_assets_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "hotel_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       room_checks: {
         Row: {
           checked_at: string
