@@ -40,3 +40,5 @@
 - Inventory stock, tool check-out and service changes go through the process_inventory_transaction database function (role checks, no negative stock, audit row in one step); pure badge/order rules live in src/lib/inventory.ts. Inventory alerts use the hotel SMTP account, not a separate email provider.
 - Management reports paginate caller-scoped reads and generate PDF/Excel only on demand; prepare files before download to preserve mobile user activation.
 - Room assets reference rooms; RLS limits writes to hotel staff and deletion to inventory managers, while a trigger stamps immutable creator and current editor identities.
+
+- Equipment views and exports use the same pure filtered rows; paginate reads so hotel-wide results are complete.

@@ -13,14 +13,15 @@ import { deptSlug } from "@/lib/staff-login";
 import { getAccess, homePath, rootDept, type Access } from "@/lib/portal";
 import { SuiteModules } from "@/components/SuiteModules";
 import { pill, tone as makeTone } from "@/lib/dept-tone";
+import brandIcon from '@/assets/room-repair-radar-icon.png.asset.json';
 
 export const Route = createFileRoute("/$dept")({
   ssr: false,
   head: ({ params }) => ({
     meta: [
-      { title: `${params.dept} – Hotel Suite` },
+      { title: `${params.dept} – Room Repair Radar` },
       { name: "description", content: "Department schedules, hotel room status and housekeeping tasks." },
-      { property: "og:title", content: `${params.dept} – Hotel Suite` },
+      { property: "og:title", content: `${params.dept} – Room Repair Radar` },
       { property: "og:description", content: "Hotel room status, housekeeping and this department's schedule." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -88,8 +89,9 @@ function Portal() {
   return (
     <div className="min-h-screen" style={{ ["--dept" as string]: root.color, ["--primary" as string]: root.color, ["--primary-foreground" as string]: onColor(root.color), ["--ring" as string]: root.color }}>
       <header className="border-b" style={{ background: root.color, color: onColor(root.color) }}>
-        <div className="mx-auto flex max-w-[1600px] items-center gap-4 px-4 py-3">
-          <span className="font-display text-lg font-black tracking-tight uppercase">{root.name}</span>
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-4 px-4 py-3">
+          <img src={brandIcon.url} alt="" className="size-10 shrink-0 rounded-md" />
+          <span className="min-w-0 font-display text-lg font-black tracking-tight">Room Repair Radar · {root.name}</span>
           <span className="text-sm opacity-75">{mayEdit ? "Planning" : "View only"}</span>
           {access.kind === "admin" && <Link to="/admin" className="text-sm underline-offset-4 hover:underline">Hotel overview</Link>}
           <Button size="sm" variant="secondary" className="ml-auto" onClick={logout}>Sign out</Button>

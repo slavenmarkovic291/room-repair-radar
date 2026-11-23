@@ -21,7 +21,7 @@ export const sendInventoryAlerts = createServerFn({ method: 'POST' }).middleware
   try {
     const { decrypt } = await import('./notifications/crypto.server');
     const { sendSmtp } = await import('./notifications/smtp.server');
-    await sendSmtp({ ...settings, port: settings.port as 465 | 587, security: settings.security as 'tls' | 'starttls', password: decrypt(settings.password_ciphertext) }, to, 'Inventory alert – Hotel Suite', body);
+    await sendSmtp({ ...settings, port: settings.port as 465 | 587, security: settings.security as 'tls' | 'starttls', password: decrypt(settings.password_ciphertext) }, to, 'Inventory alert – Room Repair Radar', body);
   } catch { throw new Error('Email could not be sent. Check the hotel email settings.'); }
   if (low.length) await supabaseAdmin.from('inventory_items').update({ reorder_notified_at: new Date().toISOString() }).in('id', low.map(i => i.id));
   return { sent: true, to, items: low.length + due.length };

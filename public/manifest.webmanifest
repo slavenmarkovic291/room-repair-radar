@@ -1,7 +1,7 @@
 {
-  "name": "Hotel Suite",
-  "short_name": "Hotel Suite",
-  "description": "Hotel operations suite: schedules, room status, housekeeping, maintenance and supply.",
+  "name": "Room Repair Radar",
+  "short_name": "Room Repair Radar",
+  "description": "Room repairs, equipment serial numbers, maintenance inventory and team communication.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

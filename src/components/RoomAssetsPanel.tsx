@@ -1,29 +1,75 @@
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { Download, FileSpreadsheet, FileText, LayoutGrid, List, Loader2, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { useInventoryManager, useRoomOptions } from '@/lib/inventory-data';
-import { ASSET_CATEGORIES, ASSET_STATUSES, matchesAsset, validAsset } from '@/lib/room-assets';
+import { ASSET_CATEGORIES, ASSET_STATUSES, EMPTY_ASSET_FILTERS, filterAssets, groupAssets, assetReport, validAsset, type AssetFilters } from '@/lib/room-assets';
+import { fetchAllPages } from '@/lib/management-reports';
+import { deliverReport } from '@/lib/report-files';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from './ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 type Asset = Database['public']['Tables']['room_assets']['Row'];
+type RoomAsset = Asset & { hotel_rooms: { number: string; floor: number; category: string } | null };
 export function RoomAssetsPanel() {
   const qc = useQueryClient(), role = useInventoryManager();
-  const assets = useQuery({ queryKey: ['room_assets'], queryFn: async () => { const { data, error } = await supabase.from('room_assets').select('*,hotel_rooms(number)').order('updated_at', { ascending: false }); if (error) throw error; return data; } });
-  const [search, setSearch] = useState(''), [room, setRoom] = useState('all'), [editing, setEditing] = useState<Partial<Asset> | null>(null);
+  const assets = useQuery({ queryKey: ['room_assets'], queryFn: () => fetchAllPages<RoomAsset>(async (from, to) => {
+    const { data, error } = await supabase.from('room_assets').select('*,hotel_rooms(number,floor,category)').order('id').range(from, to);
+    return { data, error };
+  }) });
+  const [filters, setFilters] = useState<AssetFilters>(EMPTY_ASSET_FILTERS);
+  const [view, setView] = useState<'rooms' | 'devices'>('rooms');
+  const [editing, setEditing] = useState<Partial<Asset> | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState<{ blob: Blob; filename: string; format: 'pdf' | 'xlsx'; count: number } | null>(null);
   const rooms = useRoomOptions();
-  const rows = (assets.data ?? []).filter(a => (room === 'all' || a.room_id === room) && matchesAsset(a, search));
+  const rows = filterAssets(assets.data ?? [], filters);
+  const groups = groupAssets(rows);
+  const setFilter = (key: keyof AssetFilters, value: string) => { setFilters(f => ({ ...f, [key]: value })); setReady(null); };
+  const floors = [...new Set((assets.data ?? []).flatMap(a => a.hotel_rooms ? [String(a.hotel_rooms.floor)] : []))].sort((a,b) => Number(a)-Number(b));
+  const roomTypes = [...new Set((assets.data ?? []).flatMap(a => a.hotel_rooms ? [a.hotel_rooms.category] : []))].sort();
+  const categories = [...new Set([...ASSET_CATEGORIES, ...(assets.data ?? []).map(a => a.category)])];
+  async function prepare(format: 'pdf' | 'xlsx') {
+    setBusy(true); setReady(null);
+    try {
+      const { generateReportFile } = await import('@/lib/report-files');
+      const report = assetReport(rows);
+      const blob = await generateReportFile([report], format);
+      setReady({ blob, filename: `Room_Repair_Radar_Equipment_${new Date().toISOString().slice(0,10)}.${format}`, format, count: report.rows.length });
+    } catch (e) { toast.error(e instanceof Error ? e.message : 'Export could not be prepared'); }
+    finally { setBusy(false); }
+  }
+  const device = (a: RoomAsset, showRoom = false) => <div key={a.id} className="min-w-0 space-y-2 py-3">
+    <div className="flex items-start justify-between gap-2"><div className="min-w-0">{showRoom && <p className="text-sm font-semibold text-action">Room {a.hotel_rooms?.number}</p>}<h3 className="break-words font-semibold">{a.name}</h3></div><span className={`shrink-0 rounded px-2 py-1 text-xs font-semibold ${a.status === 'working' ? 'bg-success text-success-foreground' : a.status === 'defective' ? 'bg-destructive text-destructive-foreground' : 'bg-neutral text-neutral-foreground'}`}>{a.status}</span></div>
+    <p className="break-words text-sm text-muted-foreground">{a.category} · {a.brand} {a.model}</p><p className="break-all font-mono text-sm">S/N {a.serial_number}</p>
+    <p className="text-xs text-muted-foreground">Installed {a.installed_on ?? '—'} · Warranty {a.warranty_until ?? '—'}</p>{a.note && <p className="break-words text-sm">{a.note}</p>}
+    <div className="flex items-center justify-between gap-2"><p className="min-w-0 break-words text-xs text-muted-foreground">{a.updated_by_name} · {new Date(a.updated_at).toLocaleString('en-GB')}</p><Button variant="neutral" size="icon" aria-label={`Edit ${a.name} in Room ${a.hotel_rooms?.number}`} onClick={() => setEditing(a)}><Pencil /></Button></div>
+  </div>;
   return <section className="space-y-4 py-4">
     <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="font-display text-2xl font-bold">Room equipment &amp; serial numbers</h1><Button onClick={() => setEditing({})}><Plus />Add appliance</Button></div>
-    <div className="flex flex-wrap gap-2"><div className="relative min-w-0 flex-1"><Search className="absolute left-3 top-3 size-4 text-muted-foreground" /><Input aria-label="Search equipment" className="pl-9" placeholder="Room, serial number, device, brand…" value={search} onChange={e => setSearch(e.target.value)} /></div><Select value={room} onValueChange={setRoom}><SelectTrigger className="w-40" aria-label="Filter room"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All rooms</SelectItem>{rooms.data?.map(r => <SelectItem key={r.id} value={r.id}>Room {r.number}</SelectItem>)}</SelectContent></Select></div>
-    {assets.isLoading ? <p>Loading equipment…</p> : assets.error ? <p role="alert">Equipment could not be loaded. <Button onClick={() => assets.refetch()}>Retry</Button></p> : <><p className="text-sm text-muted-foreground">{rows.length} appliances</p><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{rows.map(a => <article key={a.id} className="space-y-2 rounded-md border p-3"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="text-sm font-semibold text-action">Room {a.hotel_rooms?.number}</p><h2 className="break-words font-semibold">{a.name}</h2></div><span className={`rounded px-2 py-1 text-xs font-semibold ${a.status === 'working' ? 'bg-success text-success-foreground' : a.status === 'defective' ? 'bg-destructive text-destructive-foreground' : 'bg-neutral text-neutral-foreground'}`}>{a.status}</span></div><p className="text-sm text-muted-foreground">{a.category} · {a.brand} {a.model}</p><p className="break-all font-mono text-sm">S/N {a.serial_number}</p><p className="text-xs text-muted-foreground">Installed {a.installed_on ?? '—'} · Warranty {a.warranty_until ?? '—'}</p>{a.note && <p className="break-words text-sm">{a.note}</p>}<div className="flex items-center justify-between gap-2"><p className="text-xs text-muted-foreground">{a.updated_by_name} · {new Date(a.updated_at).toLocaleString('en-GB')}</p><Button variant="neutral" size="icon" aria-label={`Edit ${a.name}`} onClick={() => setEditing(a)}><Pencil /></Button></div></article>)}</div>{!rows.length && <p className="py-8 text-center text-muted-foreground">No appliances found.</p>}</>}
-    {editing && <AssetDialog asset={editing} manager={!!role.data?.manager} close={() => setEditing(null)} done={() => void qc.invalidateQueries({ queryKey: ['room_assets'] })} />}
+    <fieldset disabled={busy} className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="relative min-w-0 sm:col-span-2 lg:col-span-5"><Search className="absolute left-3 top-3 size-4 text-muted-foreground" /><Input aria-label="Search equipment" className="pl-9" placeholder="Room, serial number, device, brand…" value={filters.search} onChange={e => setFilter('search', e.target.value)} /></div>
+      <AssetFilter label="Device category" value={filters.category} all="All device types" values={categories.map(c => ({ value: c, label: c }))} change={v => setFilter('category',v)} />
+      <AssetFilter label="Floor" value={filters.floor} all="All floors" values={floors.map(f => ({ value: f, label: `Floor ${f}` }))} change={v => setFilter('floor',v)} />
+      <AssetFilter label="Room type" value={filters.roomType} all="All room types" values={roomTypes.map(c => ({ value: c, label: c || 'Unspecified' }))} change={v => setFilter('roomType',v)} />
+      <AssetFilter label="Room number" value={filters.room} all="All rooms" values={(rooms.data ?? []).map(r => ({ value: r.id, label: `Room ${r.number}` }))} change={v => setFilter('room',v)} />
+      <Button variant="neutral" onClick={() => { setFilters(EMPTY_ASSET_FILTERS); setReady(null); }}>Clear filters</Button>
+    </fieldset>
+    <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">{rows.length} appliances · {groups.length} rooms</p><div className="flex flex-wrap gap-2"><Button variant={view === 'rooms' ? 'default' : 'neutral'} aria-pressed={view === 'rooms'} onClick={() => setView('rooms')}><LayoutGrid />By room</Button><Button variant={view === 'devices' ? 'default' : 'neutral'} aria-pressed={view === 'devices'} onClick={() => setView('devices')}><List />By device</Button></div></div>
+    {role.data?.manager && <div className="flex flex-wrap items-center gap-2 border-y py-3"><Button variant="neutral" disabled={busy || assets.isPending || !!assets.error || !rows.length} onClick={() => void prepare('pdf')}><FileText />Prepare PDF</Button><Button variant="success" disabled={busy || assets.isPending || !!assets.error || !rows.length} onClick={() => void prepare('xlsx')}><FileSpreadsheet />Prepare Excel</Button>{busy && <Loader2 aria-label="Preparing export" className="size-5 animate-spin" />}{ready && <Button variant="success" onClick={() => { void deliverReport(ready.blob,ready.filename).catch(() => toast.error('Download failed')); }}><Download />Download {ready.format === 'pdf' ? 'PDF' : 'Excel'} ({ready.count})</Button>}</div>}
+    {assets.isPending ? <p>Loading equipment…</p> : assets.error ? <p role="alert">Equipment could not be loaded. <Button onClick={() => void assets.refetch()}>Retry</Button></p> : <>
+      {view === 'rooms' ? <div className="grid items-start gap-4 lg:grid-cols-2">{groups.map(g => <article key={g.roomId} aria-label={`Equipment in Room ${g.room?.number}`} className="min-w-0 rounded-md border bg-card px-4"><header className="flex items-center justify-between gap-3 border-b py-3"><div className="min-w-0"><h2 className="font-display text-lg font-bold">Room {g.room?.number}</h2><p className="text-sm text-muted-foreground">Floor {g.room?.floor} · {g.room?.category || 'Unspecified'} · {g.assets.length} appliances</p></div><Button size="icon" aria-label={`Add appliance to Room ${g.room?.number}`} title="Add appliance" onClick={() => setEditing({ room_id: g.roomId, ...(filters.category !== 'all' ? { category: filters.category } : {}) })}><Plus /></Button></header><div className="divide-y">{g.assets.map(a => device(a))}</div></article>)}</div> : <div className="divide-y border-y">{rows.map(a => device(a,true))}</div>}
+      {!rows.length && <p className="py-8 text-center text-muted-foreground">No appliances found.</p>}
+    </>}
+    {editing && <AssetDialog asset={editing} manager={!!role.data?.manager} close={() => setEditing(null)} done={() => { setReady(null); void qc.invalidateQueries({ queryKey: ['room_assets'] }); }} />}
   </section>;
+}
+function AssetFilter({ label, value, all, values, change }: { label: string; value: string; all: string; values: { value: string; label: string }[]; change: (value: string) => void }) {
+  return <div className="min-w-0 space-y-1"><Label>{label}</Label><Select value={value} onValueChange={change}><SelectTrigger className="w-full min-w-0" aria-label={`Filter ${label.toLowerCase()}`}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">{all}</SelectItem>{values.filter(v => v.value).map(v => <SelectItem key={v.value} value={v.value}>{v.label}</SelectItem>)}</SelectContent></Select></div>;
 }
 function AssetDialog({ asset, manager, close, done }: { asset: Partial<Asset>; manager: boolean; close: () => void; done: () => void }) {
   const rooms = useRoomOptions();

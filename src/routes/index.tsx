@@ -7,9 +7,9 @@ export const Route = createFileRoute("/")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Hotel Suite – Departments" },
+      { title: "Room Repair Radar – Rooms & Repairs" },
       { name: "description", content: "Hotel room status, housekeeping and private department schedules." },
-      { property: "og:title", content: "Hotel Suite – Departments" },
+      { property: "og:title", content: "Room Repair Radar – Rooms & Repairs" },
       { property: "og:description", content: "Hotel operations with room status, housekeeping and separate department areas." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

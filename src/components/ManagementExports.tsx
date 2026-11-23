@@ -10,7 +10,7 @@ export function ManagementExports() {
   const reset = () => setReady(null);
   async function prepare() {
     setBusy(true); setReady(null);
-    try { const reports = await loadReports(selected); const blob = await generateReportFile(reports, format); setReady({ blob, filename: `Hotel_Maintenance_${new Date().toISOString().slice(0, 10)}.${format}`, count: reports.reduce((n, r) => n + r.rows.length, 0) }); }
+    try { const reports = await loadReports(selected); const blob = await generateReportFile(reports, format); setReady({ blob, filename: `Room_Repair_Radar_${new Date().toISOString().slice(0, 10)}.${format}`, count: reports.reduce((n, r) => n + r.rows.length, 0) }); }
     catch (e) { toast.error(e instanceof Error ? e.message : 'Export could not be prepared. Check your connection and retry.'); }
     finally { setBusy(false); }
   }

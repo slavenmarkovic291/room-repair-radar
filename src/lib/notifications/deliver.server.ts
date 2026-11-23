@@ -12,7 +12,7 @@ export async function deliver(row:Delivery){
   const {data:dep}=await db.from('departments').select('name,email_enabled,email_recipients').eq('id',request?.department_id??'').maybeSingle();
   const {data:settings}=await db.from('hotel_mail_settings').select('*').eq('id',1).maybeSingle();
   if(!request||!dep?.email_enabled||!row.recipient_email||!dep.email_recipients.map(x=>x.toLowerCase()).includes(row.recipient_email)||!settings){state='skipped';result_code='email_disabled';}
-  else{const {sendSmtp}=await import('./smtp.server');await sendSmtp({...settings,port:settings.port as 465|587,security:settings.security as 'tls'|'starttls',password:decrypt(settings.password_ciphertext)},row.recipient_email,'New Supply request – Hotel Suite',`Item: ${request.item}\nDepartment: ${dep.name}\nQuantity: ${request.quantity}\nUrgency: ${request.urgency}\nRequested by: ${request.requester_name}\nhttps://dynamic-schedule-plan.lovable.app/?module=supply`);state='sent';result_code='smtp_accepted';}
+  else{const {sendSmtp}=await import('./smtp.server');await sendSmtp({...settings,port:settings.port as 465|587,security:settings.security as 'tls'|'starttls',password:decrypt(settings.password_ciphertext)},row.recipient_email,'New Supply request – Room Repair Radar',`Item: ${request.item}\nDepartment: ${dep.name}\nQuantity: ${request.quantity}\nUrgency: ${request.urgency}\nRequested by: ${request.requester_name}\nhttps://dynamic-schedule-plan.lovable.app/?module=supply`);state='sent';result_code='smtp_accepted';}
  }else{
   const {data:sub}=await db.from('push_subscriptions').select('*').eq('id',row.subscription_id??'').maybeSingle();
   let allowed=false;

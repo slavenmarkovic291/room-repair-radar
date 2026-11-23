@@ -25,14 +25,15 @@ import { bavarianHolidays, usFederalHolidays } from "@/lib/holidays";
 import { SuiteModules } from "@/components/SuiteModules";
 import { HOUSE, pill, solid, tone } from "@/lib/dept-tone";
 import { ChangeOwnPassword } from '@/components/ChangeOwnPassword';
+import brandIcon from '@/assets/room-repair-radar-icon.png.asset.json';
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Hotel Suite – Management" },
+      { title: "Room Repair Radar – Management" },
       { name: "description", content: "Manage hotel room status, housekeeping, department schedules and employees." },
-      { property: "og:title", content: "Hotel Suite – Management" },
+      { property: "og:title", content: "Room Repair Radar – Management" },
       { property: "og:description", content: "Hotel operations with room status, housekeeping and department schedules." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -87,7 +88,8 @@ function AdminPage() {
     <div className="min-h-screen">
       <header className="border-b bg-primary text-primary-foreground">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-4 px-4 py-3">
-          <span className="font-display text-lg font-black tracking-tight">HOTEL SUITE · {state === "ok" ? "Management" : state === "staff" ? "Maintenance" : "Supervisor"}</span>
+          <img src={brandIcon.url} alt="" className="size-10 shrink-0 rounded-md" />
+          <span className="min-w-0 font-display text-lg font-black tracking-tight">Room Repair Radar · {state === "ok" ? "Management" : state === "staff" ? "Maintenance" : "Supervisor"}</span>
           <PortalLinks />
           <div className="ml-auto flex shrink-0 items-center gap-2"><ChangeOwnPassword header /><Button size="sm" variant="secondary" onClick={logout}>Sign out</Button></div>
         </div>

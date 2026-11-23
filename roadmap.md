@@ -1,5 +1,10 @@
 # Roadmap
 
+## Requested Nov 23 — branding and equipment views
+- [x] Room Repair Radar name and supplied browser / installed-app icons (64, 180, 192 and 512 px).
+- [x] Room-grouped equipment, category / floor / room-type / room filters and device-list switch; room-level add preselects the room.
+- [x] PDF / Excel downloads contain exactly filtered equipment; 17 tests pass, signed-in combined filters and both downloads verified with a real modem record, mobile has no overflow. Installed-app icon refresh requires publishing and device refresh.
+
 ## Requested Nov 19 — exports and room assets
 - [x] Selectable management PDF / Excel exports for every module and Supply category, including key history and KPIs (18 report options, paginated reads).
 - [x] Room equipment / appliance serial-number register with room assignment, search and automatic editor/time.

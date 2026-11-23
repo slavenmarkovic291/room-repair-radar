@@ -7,7 +7,7 @@ export async function generateReportFile(reports: Report[], format: 'pdf' | 'xls
     reports.forEach((r, i) => {
       if (i) doc.addPage();
       doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text(r.title, 10, 13);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(`Hotel Maintenance | Exported ${stamp} | ${r.rows.length} records`, 10, 20);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(`Room Repair Radar | Exported ${stamp} | ${r.rows.length} records`, 10, 20);
       autoTable(doc, { head: [r.headers], body: r.rows.length ? r.rows : [r.headers.map((_, index) => index === 0 ? 'No records' : '')], startY: 25, margin: { left: 10, right: 10, bottom: 15 }, styles: { font: 'helvetica', fontSize: r.headers.length > 10 ? 6 : 8, cellPadding: 2, overflow: 'linebreak' }, horizontalPageBreak: r.headers.length > 10, horizontalPageBreakRepeat: 0, didDrawPage: () => { doc.setFontSize(8); doc.text(`Page ${doc.getNumberOfPages()}`, 10, 204); } });
     });
     return doc.output('blob');

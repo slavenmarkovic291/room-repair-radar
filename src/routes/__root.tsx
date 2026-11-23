@@ -80,14 +80,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Hotel Suite" },
-      { name: "description", content: "Hotel operations suite: schedules, room status, housekeeping, maintenance and supply." },
+      { title: "Room Repair Radar" },
+      { name: "description", content: "Room repairs, equipment serial numbers, maintenance inventory and team communication." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#0d0d0f" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "Hotel Suite" },
+      { name: "apple-mobile-web-app-title", content: "Room Repair Radar" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -126,7 +126,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   useEffect(() => {
-    void registerSuiteWorker().catch(() => console.warn('Hotel Suite offline support could not start.'));
+    void registerSuiteWorker().catch(() => console.warn('Room Repair Radar offline support could not start.'));
   }, []);
 
   return (

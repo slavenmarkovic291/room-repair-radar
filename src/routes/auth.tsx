@@ -7,13 +7,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { homePath } from "@/lib/portal";
 import { staffEmail, staffPassword } from "@/lib/staff-login";
+import brandIcon from '@/assets/room-repair-radar-icon.png.asset.json';
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in – Hotel Suite" },
+      { title: "Sign in – Room Repair Radar" },
       { name: "description", content: "Staff sign in with username and PIN; supervisors and admins with email." },
-      { property: "og:title", content: "Sign in – Hotel Suite" },
+      { property: "og:title", content: "Sign in – Room Repair Radar" },
       { property: "og:description", content: "Staff sign in with username and PIN; supervisors and admins with email." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -51,12 +52,13 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-md border bg-card p-6">
-        <h1 className="font-display text-2xl font-black tracking-tight">Shift Plan</h1>
+        <img src={brandIcon.url} alt="" className="mx-auto size-20 rounded-md" />
+        <h1 className="font-display text-2xl font-black tracking-tight">Room Repair Radar</h1>
         <div className="grid grid-cols-2 gap-1 rounded-md bg-muted p-1 text-sm">
           <button type="button" onClick={() => setMode("staff")} className={mode === "staff" ? "rounded bg-card py-1.5 font-semibold" : "py-1.5 text-muted-foreground"}>Employee</button>
           <button type="button" onClick={() => setMode("login")} className={mode !== "staff" ? "rounded bg-card py-1.5 font-semibold" : "py-1.5 text-muted-foreground"}>Supervisor / Admin</button>
         </div>
-        <p className="text-sm text-muted-foreground">{mode === "staff" ? "Sign in with the username and PIN from your supervisor." : mode === "login" ? "Sign in to plan shifts." : "New account. The first account automatically becomes admin."}</p>
+        <p className="text-sm text-muted-foreground">{mode === "staff" ? "Sign in with the username and PIN from your supervisor." : mode === "login" ? "Sign in to Room Repair Radar." : "New account. The first account automatically becomes admin."}</p>
         {mode === "staff" ? (<>
           <div className="grid gap-1.5"><Label>Username</Label><Input required autoCapitalize="none" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
           <div className="grid gap-1.5"><Label>PIN</Label><Input type="password" inputMode="numeric" required minLength={4} maxLength={8} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value.replace(/\D/g, ""))} /></div>
