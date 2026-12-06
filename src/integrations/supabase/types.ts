@@ -24,6 +24,7 @@ export type Database = {
           start_date: string
           type: Database["public"]["Enums"]["absence_type"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           employee_id: string
@@ -59,6 +60,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -85,6 +87,7 @@ export type Database = {
           sort_order: number
           start_time: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           department_id: string
@@ -124,6 +127,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           department_id: string
@@ -181,6 +185,7 @@ export type Database = {
           winter_early_start: string | null
           work_days: number[]
         }
+        ComputedFields: never
         Insert: {
           assignment_priority?: string[]
           color?: string
@@ -270,6 +275,7 @@ export type Database = {
           sender_id: string
           sender_name: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -300,6 +306,7 @@ export type Database = {
           kind: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -345,6 +352,7 @@ export type Database = {
           username: string | null
           weekly_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           availability?: Json | null
@@ -423,6 +431,7 @@ export type Database = {
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           host: string
           id?: number
@@ -468,6 +477,7 @@ export type Database = {
           updated_at: string
           wing: string
         }
+        ComputedFields: never
         Insert: {
           ada?: boolean
           arrival_date?: string | null
@@ -526,6 +536,7 @@ export type Database = {
           title: string
           urgent: boolean
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           completed_by?: string | null
@@ -569,6 +580,7 @@ export type Database = {
           room_id: string
           service: string
         }
+        ComputedFields: never
         Insert: {
           cart: string
           completed_at?: string | null
@@ -622,6 +634,7 @@ export type Database = {
           unit_price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assigned_to_user_id?: string | null
           category: string
@@ -681,6 +694,7 @@ export type Database = {
           user_id: string
           user_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -748,6 +762,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assignee_ids?: string[]
           created_at?: string
@@ -798,6 +813,7 @@ export type Database = {
           recorder_name: string
           unit: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           meter_type: string
@@ -837,6 +853,7 @@ export type Database = {
           subscription_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           callback_token?: string
@@ -886,6 +903,7 @@ export type Database = {
           total_rooms: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           arrivals?: number
           date: string
@@ -917,6 +935,7 @@ export type Database = {
           note: string | null
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           employee_id: string
@@ -947,6 +966,7 @@ export type Database = {
         Row: {
           email: string
         }
+        ComputedFields: never
         Insert: {
           email: string
         }
@@ -965,6 +985,7 @@ export type Database = {
           region: string
           rule: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -994,6 +1015,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -1032,6 +1054,7 @@ export type Database = {
           updated_by_name: string
           warranty_until: string | null
         }
+        ComputedFields: never
         Insert: {
           brand?: string
           category?: string
@@ -1093,6 +1116,7 @@ export type Database = {
           size: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           checked_at?: string
           checked_by?: string
@@ -1135,6 +1159,7 @@ export type Database = {
           room_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           changed_by?: string
           created_at?: string
@@ -1173,6 +1198,7 @@ export type Database = {
           updated_at: string
           updated_by_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1208,6 +1234,7 @@ export type Database = {
           id: string
           start_time: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           end_time: string
@@ -1233,6 +1260,7 @@ export type Database = {
           start_at: string
           work_department_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duty_id?: string | null
@@ -1286,6 +1314,7 @@ export type Database = {
           id: string
           request_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string
           author_name?: string
@@ -1318,6 +1347,7 @@ export type Database = {
           granted_by: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           granted_by?: string
@@ -1347,6 +1377,7 @@ export type Database = {
           urgency: string
           vendor: string
         }
+        ComputedFields: never
         Insert: {
           attachment_paths?: string[]
           buyer?: string
@@ -1397,6 +1428,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string
           author_name?: string
@@ -1419,6 +1451,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1440,22 +1473,28 @@ export type Database = {
         Args: { _department_id: string; _email: string }
         Returns: undefined
       }
-      can_access_rooms: { Args: never; Returns: boolean }
-      can_edit_rooms: { Args: never; Returns: boolean }
+      can_access_rooms: { Args: Record<PropertyKey, never>; Returns: boolean }
+      can_edit_rooms: { Args: Record<PropertyKey, never>; Returns: boolean }
       can_manage_employee: {
         Args: { _employee_id: string; _user_id: string }
         Returns: boolean
       }
-      can_manage_housekeeping: { Args: never; Returns: boolean }
-      can_manage_inventory: { Args: never; Returns: boolean }
-      can_manage_supply: { Args: never; Returns: boolean }
-      can_mark_room_dnd: { Args: never; Returns: boolean }
+      can_manage_housekeeping: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      can_manage_inventory: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      can_manage_supply: { Args: Record<PropertyKey, never>; Returns: boolean }
+      can_mark_room_dnd: { Args: Record<PropertyKey, never>; Returns: boolean }
       can_read_department: {
         Args: { _department_id: string }
         Returns: boolean
       }
       can_read_employee: { Args: { _employee_id: string }; Returns: boolean }
-      can_request_supply: { Args: never; Returns: boolean }
+      can_request_supply: { Args: Record<PropertyKey, never>; Returns: boolean }
       can_work_maintenance: { Args: { _assign?: boolean }; Returns: boolean }
       claim_suite_delivery: {
         Args: { _id: string; _token: string }
@@ -1485,7 +1524,7 @@ export type Database = {
         Args: { _leaders?: boolean; _team: string }
         Returns: boolean
       }
-      dm_contacts: { Args: never; Returns: Json }
+      dm_contacts: { Args: Record<PropertyKey, never>; Returns: Json }
       dm_display_name: { Args: { _user: string }; Returns: string }
       has_role: {
         Args: {
@@ -1494,17 +1533,20 @@ export type Database = {
         }
         Returns: boolean
       }
-      housekeeping_dispatch_access: { Args: never; Returns: Json }
+      housekeeping_dispatch_access: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       is_owner: { Args: { _user_id: string }; Returns: boolean }
       list_admins: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           email: string
           user_id: string
         }[]
       }
       list_supervisors: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           department_id: string
           email: string
@@ -1512,7 +1554,7 @@ export type Database = {
         }[]
       }
       maintenance_workers: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
           name: string
@@ -1563,7 +1605,7 @@ export type Database = {
       remove_admin: { Args: { _user_id: string }; Returns: undefined }
       remove_supervisor: { Args: { _id: string }; Returns: undefined }
       retry_suite_delivery: { Args: { _id: string }; Returns: boolean }
-      supply_access: { Args: never; Returns: Json }
+      supply_access: { Args: Record<PropertyKey, never>; Returns: Json }
       user_id_by_email: { Args: { _email: string }; Returns: string }
     }
     Enums: {
