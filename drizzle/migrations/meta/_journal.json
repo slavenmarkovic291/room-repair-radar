@@ -36,6 +36,13 @@
       "when": 1795073452366,
       "tag": "0004_room_asset_register",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796589418056,
+      "tag": "0005_room_asset_service_intervals",
+      "breakpoints": true
     }
   ]
 }

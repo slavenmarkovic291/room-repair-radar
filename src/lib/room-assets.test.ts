@@ -11,7 +11,7 @@ describe('room asset register', () => {
     expect(matchesAsset(asset, '204')).toBe(true);
     expect(matchesAsset(asset, '205')).toBe(false);
   });
-  const base = { name: 'Microwave', category: 'Microwave', brand: 'LG', model: 'A1', serial_number: 'SN001', status: 'working', installed_on: null, warranty_until: null, note: '', created_by_name: 'Employee', created_at: '2026-11-23', updated_by_name: 'Employee', updated_at: '2026-11-23' };
+  const base = { name: 'Microwave', category: 'Microwave', brand: 'LG', model: 'A1', serial_number: 'SN001', status: 'working', installed_on: null, warranty_until: null, service_interval_months: null, last_service_date: null, note: '', created_by_name: 'Employee', created_at: '2026-11-23', updated_by_name: 'Employee', updated_at: '2026-11-23' };
   const items = [
     { ...base, room_id: '101', hotel_rooms: { number: '101', floor: 1, category: 'King' } },
     { ...base, name: 'TV', category: 'TV', serial_number: 'TV001', room_id: '101', hotel_rooms: { number: '101', floor: 1, category: 'King' } },

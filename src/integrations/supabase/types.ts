@@ -1043,11 +1043,13 @@ export type Database = {
           created_by_name: string
           id: string
           installed_on: string | null
+          last_service_date: string | null
           model: string
           name: string
           note: string
           room_id: string
           serial_number: string
+          service_interval_months: number | null
           status: string
           updated_at: string
           updated_by: string
@@ -1063,11 +1065,13 @@ export type Database = {
           created_by_name?: string
           id?: string
           installed_on?: string | null
+          last_service_date?: string | null
           model?: string
           name: string
           note?: string
           room_id: string
           serial_number: string
+          service_interval_months?: number | null
           status?: string
           updated_at?: string
           updated_by?: string
@@ -1082,11 +1086,13 @@ export type Database = {
           created_by_name?: string
           id?: string
           installed_on?: string | null
+          last_service_date?: string | null
           model?: string
           name?: string
           note?: string
           room_id?: string
           serial_number?: string
+          service_interval_months?: number | null
           status?: string
           updated_at?: string
           updated_by?: string

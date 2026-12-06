@@ -1,0 +1,1 @@
+ALTER TABLE public.room_assets ADD COLUMN service_interval_months integer CHECK (service_interval_months IS NULL OR service_interval_months BETWEEN 1 AND 120), ADD COLUMN last_service_date date;
