@@ -9,16 +9,18 @@ import { supabase } from '@/integrations/supabase/client';
 import { CHECK_ITEMS, parseRoomList, isOpen, latestByItem, roomState, type Check } from '@/lib/room-checks';
 import { cacheGet, cacheSet, enqueue, flushQueue, readQueue } from '@/lib/offline-store';
 import { pill, ACTION } from '@/lib/dept-tone';
-
-type Room = { id: string; number: string; floor: number };
+import { STATUS_LABEL, type Room } from '@/lib/housekeeping';
+import { useRoomPermissions } from '@/lib/rooms-data';
+import { GuestListImport } from './GuestListImport';
+import { VacantImport } from './VacantImport';
 const fmt = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 export function RoomChecks() {
-  const tone = ACTION.primary, qc = useQueryClient();
-  const rooms = useQuery({ queryKey: ['mt_rooms'], queryFn: async () => { const { data, error } = await supabase.from('hotel_rooms').select('id,number,floor').order('number'); if (error) throw error; cacheSet('rooms', data); return data as Room[]; }, initialData: () => cacheGet<Room[]>('rooms'), networkMode: 'always', retry: false });
+  const tone = ACTION.primary, qc = useQueryClient(), permissions = useRoomPermissions();
+  const rooms = useQuery({ queryKey: ['mt_rooms'], queryFn: async () => { const { data, error } = await supabase.from('hotel_rooms').select('*').order('number'); if (error) throw error; cacheSet('rooms-v2', data); return data; }, initialData: () => cacheGet<Room[]>('rooms-v2'), networkMode: 'always', retry: false });
   const checks = useQuery({ queryKey: ['room_checks'], queryFn: async () => { const { data, error } = await supabase.from('room_checks').select('room_id,item,status,note,size,checker_name,checked_at').order('checked_at', { ascending: false }).limit(5000); if (error) throw error; cacheSet('checks', data); return data as Check[]; }, initialData: () => cacheGet<Check[]>('checks'), networkMode: 'always', retry: false, refetchInterval: 30000 });
   const [queue, setQueue] = useState(0), [online, setOnline] = useState(true), [me, setMe] = useState('Me');
-  const [floor, setFloor] = useState<number | 'all'>('all'), [search, setSearch] = useState(''), [openOnly, setOpenOnly] = useState(false);
+  const [floor, setFloor] = useState<number | 'all'>('all'), [search, setSearch] = useState(''), [openOnly, setOpenOnly] = useState(false), [vacantOnly, setVacantOnly] = useState(false);
   const [sel, setSel] = useState<Room | null>(null), [size, setSize] = useState<Record<string, string>>({}), [note, setNote] = useState<Record<string, string>>({});
   const [customItem, setCustomItem] = useState('');
   const [adding, setAdding] = useState(false), [newRooms, setNewRooms] = useState(''), [admin, setAdmin] = useState(false);
@@ -43,7 +45,7 @@ export function RoomChecks() {
   // merge pending local ticks so they show immediately
   const all: Check[] = useMemo(() => [...(checks.data ?? []), ...readQueue().map(c => ({ ...c, checker_name: `${me} (pending)` }))], [checks.data, queue, me]);
   const latest = useMemo(() => latestByItem(all), [all]);
-  const list = (rooms.data ?? []).filter(r => (floor === 'all' || r.floor === floor) && r.number.toLowerCase().includes(search.toLowerCase()) && (!openOnly || roomState(r.id, latest) === 'open'));
+  const list = (rooms.data ?? []).filter(r => (floor === 'all' || r.floor === floor) && r.number.toLowerCase().includes(search.toLowerCase()) && (!openOnly || roomState(r.id, latest) === 'open') && (!vacantOnly || r.status !== 'occupied'));
   const floors = [...new Set((rooms.data ?? []).map(r => r.floor))].sort();
 
   async function tick(item: string, status: string) {
@@ -63,15 +65,17 @@ export function RoomChecks() {
       <div><h1 className="font-display text-2xl font-bold">Room maintenance</h1><p className="text-sm text-muted-foreground">{(rooms.data ?? []).length} rooms · tap a room to tick items</p></div>
       <div className="flex items-center gap-2 text-sm">{admin && <Button size="sm" className="tone-pill" style={pill(tone, true)} onClick={() => setAdding(true)}><Plus />Add room</Button>}{!online ? <span className="flex items-center gap-1 font-semibold"><CloudOff className="size-4" />Offline</span> : null}{queue > 0 && <span className="flex items-center gap-1"><RefreshCw className="size-4 animate-spin" />{queue} to sync</span>}</div>
     </div>
+    {permissions.data?.edit && <div className="flex flex-wrap gap-2 rounded-lg border bg-card p-3"><span className="flex items-center text-sm font-semibold">Infor HMS reports</span><GuestListImport rooms={rooms.data ?? []} /><VacantImport rooms={rooms.data ?? []} admin={admin} inspect={!!permissions.data.inspect} /></div>}
     <div className="flex flex-wrap gap-2">
       <Button size="sm" className="tone-pill" style={pill(tone, floor === 'all')} onClick={() => setFloor('all')}>All floors</Button>
       {floors.map(f => <Button key={f} size="sm" className="tone-pill" style={pill(tone, floor === f)} onClick={() => setFloor(f)}>{f === 0 ? 'House' : `Floor ${f}`}</Button>)}
       <Button size="sm" className="tone-pill" style={pill(ACTION.danger, openOnly)} onClick={() => setOpenOnly(!openOnly)}>Open defects only</Button>
+      <Button size="sm" className="tone-pill" style={pill(ACTION.success, vacantOnly)} onClick={() => setVacantOnly(!vacantOnly)}>Vacant rooms only</Button>
     </div>
     <div className="relative max-w-xs"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input className="pl-9" placeholder="Room number" aria-label="Search room number" value={search} onChange={e => setSearch(e.target.value)} /></div>
     {!rooms.data ? <p className="py-10 text-muted-foreground">{rooms.isError ? 'Rooms could not be loaded. Connect once to download them.' : 'Loading rooms…'}</p> :
       <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-10">{list.map(r => { const s = roomState(r.id, latest); const n = [...latest.values()].filter(c => c.room_id === r.id && isOpen(c.status)).length;
-        return <button key={r.id} onClick={() => setSel(r)} aria-label={`Room ${r.number}`} className={`flex h-16 flex-col items-center justify-center rounded-lg border-2 font-mono text-lg font-semibold ${s === 'open' ? 'border-destructive bg-destructive/10 text-destructive' : s === 'ok' ? 'border-hours-ok-foreground bg-hours-ok text-hours-ok-foreground' : 'border-border'}`}>{r.number}{s === 'open' && <span className="font-sans text-[11px]">{n} open</span>}{s === 'ok' && <CheckIcon className="size-3" />}</button>; })}</div>}
+        return <button key={r.id} onClick={() => setSel(r)} aria-label={`Room ${r.number}, ${STATUS_LABEL[r.status]}`} className={`flex h-20 flex-col items-center justify-center rounded-lg border-2 px-1 font-mono text-lg font-semibold ${s === 'open' ? 'border-destructive bg-destructive/10 text-destructive' : s === 'ok' ? 'border-hours-ok-foreground bg-hours-ok text-hours-ok-foreground' : 'border-border'}`}><span>{r.number}</span><span className="font-sans text-[10px] font-medium leading-tight">{STATUS_LABEL[r.status]}</span>{s === 'open' && <span className="font-sans text-[11px]">{n} open</span>}{s === 'ok' && <CheckIcon className="size-3" />}</button>; })}</div>}
     <Dialog open={adding} onOpenChange={setAdding}>
       <DialogContent>
         <DialogTitle>Add rooms</DialogTitle>

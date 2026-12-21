@@ -8,10 +8,12 @@ export function parsePmsDate(value: string | null): string | null {
   const compact = /^(\d{2})(\d{2})(\d{4})$/.exec(text);
   const separated = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(text);
   const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  const infor = /^(\d{1,2})-([A-Za-z]{3,9})-(\d{4})$/.exec(text);
   const match = compact ?? separated;
-  const year = Number(match?.[3] ?? iso?.[1]);
-  const month = Number(match?.[1] ?? iso?.[2]);
-  const day = Number(match?.[2] ?? iso?.[3]);
+  const monthNames = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const year = Number(match?.[3] ?? iso?.[1] ?? infor?.[3]);
+  const month = infor ? monthNames.indexOf(infor[2]?.slice(0, 3).toLowerCase() ?? '') + 1 : Number(match?.[1] ?? iso?.[2]);
+  const day = Number(match?.[2] ?? iso?.[3] ?? infor?.[1]);
   if (!Number.isInteger(year) || year < 1 || month < 1 || month > 12 || day < 1 || day > 31) throw new Error(`Invalid PMS date: ${text}`);
   const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
   const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];

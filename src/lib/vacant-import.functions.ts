@@ -7,6 +7,16 @@ import { hotelToday } from './housekeeping';
 export const readVacantPhoto=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({image:z.string().regex(/^data:(image\/(png|jpe?g|webp)|application\/pdf);base64,/).max(14000000)}).parse(input)).handler(async({data,context})=>{
  const {data:edit,error}=await context.supabase.rpc('can_edit_rooms');
  if(error||!edit)throw new Error('Supervisor access required');
+ if(data.image.startsWith('data:application/pdf')){
+  const {readNativeInforPdf}=await import('./infor-hms.server');
+  const native=await readNativeInforPdf(data.image).catch(()=>null);
+  if(native&&native.report!=='vacant')throw new Error('This is not a Vacant Room List. Use the guest-list import instead.');
+  if(native?.report==='vacant'){
+   const seen=new Set<string>();
+   const rows=native.rows.map(r=>({...r,number:r.number.trim().toUpperCase()})).filter(r=>{if(seen.has(r.number))throw new Error(`Duplicate room ${r.number}.`);seen.add(r.number);return true;});
+   return {date:native.date,rows};
+  }
+ }
  const key=process.env['LOVABLE_API_KEY'];
  if(!key)throw new Error('Photo recognition is not configured.');
  const {readVacantImage}=await import('./ai/vacant.server');

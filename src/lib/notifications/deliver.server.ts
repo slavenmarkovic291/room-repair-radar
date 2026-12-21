@@ -17,7 +17,8 @@ export async function deliver(row:Delivery){
   const {data:sub}=await db.from('push_subscriptions').select('*').eq('id',row.subscription_id??'').maybeSingle();
   let allowed=false;
   if(sub){
-   if(row.kind==='messenger'){const {data:m}=await db.from('direct_messages').select('recipient_id,read_at').eq('id',row.record_id).maybeSingle();allowed=m?.recipient_id===sub.user_id&&!m?.read_at;}
+   if(row.kind==='recurring'){const {data:t}=await db.from('recurring_tasks').select('assigned_employee_id,active').eq('id',row.record_id).maybeSingle();const {data:e}=await db.from('employees').select('id').eq('id',t?.assigned_employee_id??'').eq('user_id',sub.user_id).eq('active',true).maybeSingle();allowed=t?.active===true&&!!e;}
+   else if(row.kind==='messenger'){const {data:m}=await db.from('direct_messages').select('recipient_id,read_at').eq('id',row.record_id).maybeSingle();allowed=m?.recipient_id===sub.user_id&&!m?.read_at;}
    else if(row.kind==='dispatch'){const {data:c}=await db.from('housekeeping_calls').select('target,status').eq('id',row.record_id).maybeSingle();if(c?.status==='open'){const {data:a}=await db.rpc('notification_recipient_allowed',{_user:sub.user_id,_kind:'dispatch',_target:c.target});allowed=a===true;}}
    else {const {data:a}=await db.rpc('notification_recipient_allowed',{_user:sub.user_id,_kind:'maintenance'});allowed=a===true;if(allowed&&row.kind==='assignment'){const {data:r}=await db.from('maintenance_requests').select('assignee_ids').eq('id',row.record_id).maybeSingle();const {data:e}=await db.from('employees').select('id').eq('user_id',sub.user_id).eq('active',true);allowed=(e??[]).some(x=>r?.assignee_ids.includes(x.id));}}
   }

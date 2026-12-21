@@ -1,5 +1,10 @@
 # Roadmap
 
+## Requested Dec 21 — Recurring and Infor HMS
+- [x] Add a direct Recurring main tab with manager-editable tasks, intervals, assignments, due traffic lights, completion history and assignment/due push reminders.
+- [x] Put Infor HMS In-House, Arrivals, Departures and Vacant PDF imports directly in Rooms; show occupancy and a vacant-only filter on maintenance room tiles. Native Infor PDF text is parsed directly without AI; unknown layouts retain the existing reader.
+- [x] Verify recurring rules and signed-in workflows: 33 tests pass; create/complete/history/delete cleanup, real 31-room departure PDF preview, mobile layout and unauthenticated cron denial verified. Actual phone push delivery still requires publishing and a subscribed assigned employee. Credit cap for this request: 5.
+
 ## Requested Nov 23 — branding and equipment views
 - [x] Room Repair Radar name and supplied browser / installed-app icons (64, 180, 192 and 512 px).
 - [x] Room-grouped equipment, category / floor / room-type / room filters and device-list switch; room-level add preselects the room.

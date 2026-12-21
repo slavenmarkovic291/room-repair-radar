@@ -21,6 +21,12 @@ describe('PMS MMDDYYYY dates', () => {
     expect(parsePmsDate('10082026')).toBe('2026-10-08');
     expect(parsePmsDate('08102026')).toBe('2026-08-10');
   });
+  it('reads native Infor HMS month-name dates without changing numeric month-first dates', () => {
+    expect(parsePmsDate('18-DEC-2026')).toBe('2026-12-18');
+    expect(parsePmsDate('1-Dec-2026')).toBe('2026-12-01');
+    expect(parsePmsDate('12082026')).toBe('2026-12-08');
+    expect(() => parsePmsDate('32-DEC-2026')).toThrow();
+  });
   it('accepts month-first separators and retains normalized dates', () => {
     expect(parsePmsDate('10/08/2026')).toBe('2026-10-08');
     expect(parsePmsDate('10-19-2026')).toBe('2026-10-19');

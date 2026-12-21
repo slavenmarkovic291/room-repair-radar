@@ -14,6 +14,7 @@ import { Route as DeptRouteImport } from './routes/$dept'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ApiPublicNotificationsDeliverRouteImport } from './routes/api/public/notifications/deliver'
+import { Route as ApiPublicRecurringRemindRouteImport } from './routes/api/public/recurring/remind'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -41,6 +42,12 @@ const ApiPublicNotificationsDeliverRoute =
     path: '/api/public/notifications/deliver',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicRecurringRemindRoute =
+  ApiPublicRecurringRemindRouteImport.update({
+    id: '/api/public/recurring/remind',
+    path: '/api/public/recurring/remind',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -48,6 +55,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/api/public/notifications/deliver': typeof ApiPublicNotificationsDeliverRoute
+  '/api/public/recurring/remind': typeof ApiPublicRecurringRemindRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -55,6 +63,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/api/public/notifications/deliver': typeof ApiPublicNotificationsDeliverRoute
+  '/api/public/recurring/remind': typeof ApiPublicRecurringRemindRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -63,13 +72,25 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/api/public/notifications/deliver': typeof ApiPublicNotificationsDeliverRoute
+  '/api/public/recurring/remind': typeof ApiPublicRecurringRemindRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/$dept' | '/admin' | '/auth' | '/api/public/notifications/deliver'
+    | '/'
+    | '/$dept'
+    | '/admin'
+    | '/auth'
+    | '/api/public/notifications/deliver'
+    | '/api/public/recurring/remind'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$dept' | '/admin' | '/auth' | '/api/public/notifications/deliver'
+  to:
+    | '/'
+    | '/$dept'
+    | '/admin'
+    | '/auth'
+    | '/api/public/notifications/deliver'
+    | '/api/public/recurring/remind'
   id:
     | '__root__'
     | '/'
@@ -77,6 +98,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/api/public/notifications/deliver'
+    | '/api/public/recurring/remind'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -85,6 +107,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
   ApiPublicNotificationsDeliverRoute: typeof ApiPublicNotificationsDeliverRoute
+  ApiPublicRecurringRemindRoute: typeof ApiPublicRecurringRemindRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -124,6 +147,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicNotificationsDeliverRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/recurring/remind': {
+      id: '/api/public/recurring/remind'
+      path: '/api/public/recurring/remind'
+      fullPath: '/api/public/recurring/remind'
+      preLoaderRoute: typeof ApiPublicRecurringRemindRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -133,6 +163,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
   ApiPublicNotificationsDeliverRoute: ApiPublicNotificationsDeliverRoute,
+  ApiPublicRecurringRemindRoute: ApiPublicRecurringRemindRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

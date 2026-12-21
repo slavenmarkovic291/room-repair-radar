@@ -9,6 +9,12 @@ export const readGuestListPhoto = createServerFn({ method: 'POST' }).middleware(
   .handler(async ({ data, context }) => {
     const { data: edit, error } = await context.supabase.rpc('can_edit_rooms');
     if (error || !edit) throw new Error('Front desk access required');
+    if (data.image.startsWith('data:application/pdf')) {
+      const { readNativeInforPdf } = await import('./infor-hms.server');
+      const native = await readNativeInforPdf(data.image).catch(() => null);
+      if (native?.report === 'vacant') throw new Error('This is a Vacant Room List. Use the vacant-list import instead.');
+      if (native) return native;
+    }
     const key = process.env['LOVABLE_API_KEY'];
     if (!key) throw new Error('Photo recognition is not configured.');
     const { readGuestListImage } = await import('./ai/inhouse.server');

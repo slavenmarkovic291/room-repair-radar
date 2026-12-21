@@ -1034,6 +1034,111 @@ export type Database = {
         }
         Relationships: []
       }
+      recurring_completions: {
+        Row: {
+          completed_at: string
+          completed_by: string
+          completed_by_name: string
+          id: string
+          note: string
+          task_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string
+          completed_by: string
+          completed_by_name: string
+          id?: string
+          note?: string
+          task_id: string
+        }
+        Update: {
+          completed_at?: string
+          completed_by?: string
+          completed_by_name?: string
+          id?: string
+          note?: string
+          task_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recurring_completions_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "recurring_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recurring_tasks: {
+        Row: {
+          active: boolean
+          assigned_employee_id: string | null
+          category: string
+          created_at: string
+          created_by: string | null
+          created_by_name: string
+          id: string
+          interval_unit: string
+          interval_value: number
+          last_completed_at: string | null
+          last_reminder_on: string | null
+          location: string
+          next_due_date: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+          updated_by_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          assigned_employee_id?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string
+          id?: string
+          interval_unit: string
+          interval_value: number
+          last_completed_at?: string | null
+          last_reminder_on?: string | null
+          location?: string
+          next_due_date: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          updated_by_name?: string
+        }
+        Update: {
+          active?: boolean
+          assigned_employee_id?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string
+          id?: string
+          interval_unit?: string
+          interval_value?: number
+          last_completed_at?: string | null
+          last_reminder_on?: string | null
+          location?: string
+          next_due_date?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          updated_by_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recurring_tasks_assigned_employee_id_fkey"
+            columns: ["assigned_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       room_assets: {
         Row: {
           brand: string
@@ -1525,6 +1630,34 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      complete_recurring_task: {
+        Args: { _id: string; _note?: string }
+        Returns: {
+          active: boolean
+          assigned_employee_id: string | null
+          category: string
+          created_at: string
+          created_by: string | null
+          created_by_name: string
+          id: string
+          interval_unit: string
+          interval_value: number
+          last_completed_at: string | null
+          last_reminder_on: string | null
+          location: string
+          next_due_date: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+          updated_by_name: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "recurring_tasks"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       dispatch_receive: { Args: { _target: string }; Returns: boolean }
       dispatch_team: {
         Args: { _leaders?: boolean; _team: string }
@@ -1532,6 +1665,10 @@ export type Database = {
       }
       dm_contacts: { Args: Record<PropertyKey, never>; Returns: Json }
       dm_display_name: { Args: { _user: string }; Returns: string }
+      enqueue_due_recurring_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { BarChart3, BedDouble, Flame, Gauge, Bell, BellOff, BellRing, CalendarDays, MessageCircle, Package, PanelBottom, PanelTop, Wrench, Tv } from 'lucide-react';
+import { BarChart3, BedDouble, Flame, Gauge, Bell, BellOff, BellRing, CalendarDays, MessageCircle, Package, PanelBottom, PanelTop, Repeat2, Wrench, Tv } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -12,6 +12,7 @@ const SafetyPanel = lazy(() => import('./SafetyPanel').then(m => ({ default: m.S
 const MetersPanel = lazy(() => import('./MetersPanel').then(m => ({ default: m.MetersPanel })));
 const DashboardPanel = lazy(() => import('./DashboardPanel').then(m => ({ default: m.DashboardPanel })));
 const RoomAssetsPanel = lazy(() => import('./RoomAssetsPanel').then(m => ({ default: m.RoomAssetsPanel })));
+const RecurringPanel = lazy(() => import('./RecurringPanel').then(m => ({ default: m.RecurringPanel })));
 import { useInventoryManager } from '@/lib/inventory-data';
 const Wait = () => <p className="py-8 text-muted-foreground">Loading…</p>;
 import { useMaintenanceAlerts } from '@/lib/maintenance-alerts';
@@ -21,6 +22,7 @@ import { ACTION, HOUSE, pill, type Tone } from '@/lib/dept-tone';
 const TABS = [
   { value: 'rooms', label: 'Rooms', icon: BedDouble },
   { value: 'assets', label: 'Room equipment', icon: Tv },
+  { value: 'recurring', label: 'Recurring', icon: Repeat2 },
   { value: 'maintenance', label: 'Repairs', icon: Wrench },
   { value: 'supply', label: 'Supply', icon: Package },
   { value: 'safety', label: 'Safety', icon: Flame },
@@ -62,6 +64,7 @@ export function SuiteModules({ children }: { admin?: boolean; children: ReactNod
   const tones: Record<string, Tone> = {
     rooms: ACTION.primary,
     assets: ACTION.primary,
+    recurring: ACTION.primary,
     schedule: HOUSE,
     maintenance: ACTION.primary,
     supply: ACTION.primary,
@@ -86,6 +89,7 @@ export function SuiteModules({ children }: { admin?: boolean; children: ReactNod
     </div>
     <TabsContent value="rooms"><RoomChecks /></TabsContent>
     <TabsContent value="assets"><Suspense fallback={<Wait />}><RoomAssetsPanel /></Suspense></TabsContent>
+    <TabsContent value="recurring"><Suspense fallback={<Wait />}><RecurringPanel /></Suspense></TabsContent>
     <TabsContent value="schedule">{children}</TabsContent>
     <TabsContent value="maintenance"><Suspense fallback={<Wait />}><MaintenancePanel /></Suspense></TabsContent>
     <TabsContent value="supply"><Suspense fallback={<Wait />}><SupplyPanel /></Suspense></TabsContent>
