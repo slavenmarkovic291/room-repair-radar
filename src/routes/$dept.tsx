@@ -14,8 +14,10 @@ import { getAccess, homePath, rootDept, type Access } from "@/lib/portal";
 import { SuiteModules } from "@/components/SuiteModules";
 import { pill, tone as makeTone } from "@/lib/dept-tone";
 import brandIcon from '@/assets/room-repair-radar-icon.png.asset.json';
+import { moduleSearch } from '@/lib/module-navigation';
 
 export const Route = createFileRoute("/$dept")({
+  validateSearch: moduleSearch,
   ssr: false,
   head: ({ params }) => ({
     meta: [

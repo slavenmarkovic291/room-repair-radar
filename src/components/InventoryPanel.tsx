@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
@@ -25,22 +24,18 @@ const err = (e: unknown) => toast.error(e instanceof Error ? e.message : 'Someth
 
 function useRefresh() { const qc = useQueryClient(); return () => Promise.all([qc.invalidateQueries({ queryKey: ['inventory_items'] }), qc.invalidateQueries({ queryKey: ['inventory_transactions'] })]); }
 
-export function InventoryPanel() {
-  const items = useInventory(), role = useInventoryManager(), tone = ACTION.primary;
+export function InventoryPanel({ category }: { category: Category | 'log' }) {
+  const items = useInventory(), role = useInventoryManager();
   const manager = !!role.data?.manager;
   const [editing, setEditing] = useState<Partial<Item> | null>(null), [taking, setTaking] = useState<Item | null>(null), [restocking, setRestocking] = useState<Item | null>(null);
   if (items.isLoading) return <p className="py-8 text-muted-foreground">Loading inventory…</p>;
   if (items.error) return <p role="alert" className="py-8">Inventory could not be loaded. <Button onClick={() => items.refetch()}>Retry</Button></p>;
   const all = items.data ?? [];
-  const tabs: [Category | 'log', string][] = [['consumables', 'Consumables'], ['tools', 'Tools & Equipment'], ['machinery', 'Machinery'], ['vehicles', 'Vehicles & Fleet'], ['keys', 'Key Control'], ['log', 'Audit log']];
   return <section className="space-y-4">
-    <Tabs defaultValue="consumables">
-      <TabsList className="flex h-auto flex-wrap justify-start gap-1.5 bg-transparent p-0">{tabs.map(([v, l]) => <TabsTrigger key={v} value={v} className="tone-pill border" style={pill(tone, false)}>{l}</TabsTrigger>)}</TabsList>
-      <TabsContent value="consumables"><Consumables items={all.filter(i => i.category === 'consumables')} manager={manager} onAdd={() => setEditing({ category: 'consumables', department: 'Maintenance' })} onEdit={setEditing} onTake={setTaking} onRestock={setRestocking} /></TabsContent>
-      {(['tools', 'machinery', 'vehicles'] as const).map(c => <TabsContent key={c} value={c}><Equipment category={c} items={all.filter(i => i.category === c)} manager={manager} me={role.data?.me ?? null} onAdd={() => setEditing({ category: c, department: c === 'machinery' ? 'General' : 'Maintenance' })} onEdit={setEditing} /></TabsContent>)}
-      <TabsContent value="keys"><Keys items={all.filter(i => i.category === 'keys')} manager={manager} me={role.data?.me ?? null} onAdd={() => setEditing({ category: 'keys', department: 'Maintenance' })} onEdit={setEditing} /></TabsContent>
-      <TabsContent value="log"><AuditLog /></TabsContent>
-    </Tabs>
+    {category === 'consumables' && <Consumables items={all.filter(i => i.category === 'consumables')} manager={manager} onAdd={() => setEditing({ category: 'consumables', department: 'Maintenance' })} onEdit={setEditing} onTake={setTaking} onRestock={setRestocking} />}
+    {(category === 'tools' || category === 'machinery' || category === 'vehicles') && <Equipment category={category} items={all.filter(i => i.category === category)} manager={manager} me={role.data?.me ?? null} onAdd={() => setEditing({ category, department: category === 'machinery' ? 'General' : 'Maintenance' })} onEdit={setEditing} />}
+    {category === 'keys' && <Keys items={all.filter(i => i.category === 'keys')} manager={manager} me={role.data?.me ?? null} onAdd={() => setEditing({ category: 'keys', department: 'Maintenance' })} onEdit={setEditing} />}
+    {category === 'log' && <AuditLog />}
     {editing && <ItemDialog item={editing} close={() => setEditing(null)} />}
     {taking && <TakeDialog item={taking} close={() => setTaking(null)} />}
     {restocking && <RestockDialog item={restocking} close={() => setRestocking(null)} />}

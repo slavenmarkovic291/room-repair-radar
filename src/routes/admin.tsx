@@ -26,8 +26,10 @@ import { SuiteModules } from "@/components/SuiteModules";
 import { HOUSE, pill, solid, tone } from "@/lib/dept-tone";
 import { ChangeOwnPassword } from '@/components/ChangeOwnPassword';
 import brandIcon from '@/assets/room-repair-radar-icon.png.asset.json';
+import { moduleSearch } from '@/lib/module-navigation';
 
 export const Route = createFileRoute("/admin")({
+  validateSearch: moduleSearch,
   ssr: false,
   head: () => ({
     meta: [

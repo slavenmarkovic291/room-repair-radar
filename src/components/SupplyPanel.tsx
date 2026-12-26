@@ -15,10 +15,24 @@ import { supplySchema,SUPPLY_STATUS,validateSupplyAttachments } from '@/lib/supp
 import { pill, solid, ACTION } from '@/lib/dept-tone';
 import { InventoryPanel } from './InventoryPanel';
 import type { Database } from '@/integrations/supabase/types';
+import { useSearch } from '@tanstack/react-router';
+import { Boxes, ClipboardList, KeyRound, Truck, Wrench, Cog, ScrollText } from 'lucide-react';
+import { TileMenu, MenuBack } from './TileMenu';
 type Request=Database['public']['Tables']['supply_requests']['Row'];
+const SUPPLY_TILES = [
+ { value: 'consumables', label: 'Consumables', icon: Boxes },
+ { value: 'tools', label: 'Tools & Equipment', icon: Wrench },
+ { value: 'machinery', label: 'Machinery', icon: Cog },
+ { value: 'vehicles', label: 'Vehicles & Fleet', icon: Truck },
+ { value: 'keys', label: 'Key Control', icon: KeyRound },
+ { value: 'requests', label: 'Purchase requests', icon: ClipboardList },
+ { value: 'log', label: 'Audit log', icon: ScrollText },
+] as const;
 export function SupplyPanel(){
- const [view,setView]=useState<'stock'|'requests'>('stock'),tone=ACTION.primary;
- return <section className="space-y-4 py-4"><div className="flex flex-wrap items-center gap-2"><h1 className="mr-auto font-display text-2xl font-bold">Supply</h1><Button size="sm" className="tone-pill" style={pill(tone,view==='stock')} onClick={()=>setView('stock')}>Inventory</Button><Button size="sm" className="tone-pill" style={pill(tone,view==='requests')} onClick={()=>setView('requests')}>Purchase requests</Button></div>{view==='stock'?<InventoryPanel/>:<SupplyRequests/>}</section>;
+ const { supply } = useSearch({ strict: false });
+ const selected = SUPPLY_TILES.find(t => t.value === supply);
+ if (!selected) return <TileMenu title="Supply" tiles={SUPPLY_TILES} module="supply" />;
+ return <section className="space-y-4 py-4"><MenuBack supply /><h1 className="font-display text-2xl font-bold">{selected.label}</h1>{selected.value==='requests'?<SupplyRequests/>:<InventoryPanel key={selected.value} category={selected.value}/>}</section>;
 }
 function SupplyRequests(){
  const access=useSupplyAccess(),requests=useSupplyRequests(!!access.data?.read),qc=useQueryClient(),tone=ACTION.primary;

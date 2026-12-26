@@ -1,5 +1,10 @@
 # Roadmap
 
+## Requested Dec 26 — tile navigation
+- [x] Always start on a large main tile menu with no module records shown until opened.
+- [x] Supply opens its own category tiles, including Purchase requests and Audit log; details have a parent Back link.
+- [x] Signed-in desktop and mobile checks passed: main menu, equipment, all seven Supply categories, parent links, browser Back, reload, large touch targets and department portal URLs. Build OK.
+
 ## Requested Dec 21 — Recurring and Infor HMS
 - [x] Add a direct Recurring main tab with manager-editable tasks, intervals, assignments, due traffic lights, completion history and assignment/due push reminders.
 - [x] Put Infor HMS In-House, Arrivals, Departures and Vacant PDF imports directly in Rooms; show occupancy and a vacant-only filter on maintenance room tiles. Native Infor PDF text is parsed directly without AI; unknown layouts retain the existing reader.
